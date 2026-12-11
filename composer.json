@@ -1,0 +1,30 @@
+{
+    "name": "gregoir30/regina-cosmetic",
+    "description": "Boutique en ligne de produits cosmétiques (PHP 8 sans framework, MySQL)",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "config": {
+        "process-timeout": 0
+    },
+    "scripts": {
+        "setup": "@php bin/installer.php",
+        "start": "@php bin/serveur.php",
+        "migrate": "@php database/migrate.php",
+        "admin": "@php bin/creer-admin.php",
+        "check": "@php bin/verifier.php"
+    },
+    "scripts-descriptions": {
+        "setup": "Installe le projet : configuration de la base, migrations, compte administrateur",
+        "start": "Lance le site sur http://localhost:8000 (port modifiable : composer start -- 8080)",
+        "migrate": "Applique les migrations de la base (--status pour l'état)",
+        "admin": "Crée un compte administrateur",
+        "check": "Vérifie la syntaxe de tous les fichiers PHP"
+    }
+}
