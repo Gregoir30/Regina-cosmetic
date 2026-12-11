@@ -30,8 +30,8 @@ Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
 - **Boutique** : accueil, catalogue filtrable par catégorie, fiche produit, recherche,
   panier (prix relus en base, stock respecté), commande finalisée sur WhatsApp,
   formulaire de contact.
-- **Espace client** : inscription, connexion, historique des commandes et messages de
-  la boutique.
+- **Espace client** : inscription, connexion, changement de mot de passe, historique des
+  commandes et messages de la boutique.
 - **Administration** (`site/frontend/admin.php`) : tableau de bord, produits (avec envoi
   d'images), commandes et statuts, clients, posts aux clients, messages de contact.
 

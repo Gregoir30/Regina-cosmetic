@@ -35,7 +35,8 @@ $commandeRecente = (int) ($_GET['commande'] ?? 0);
 
 layout_start('Mon compte', ['actif' => 'compte']);
 page_header('Bonjour ' . $utilisateur['prenom'], 'Membre depuis le ' . date_fr($utilisateur['date_inscription'], false),
-    '<a class="btn btn-outline-secondary" href="' . e(url('loginpage/logout.php')) . '"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</a>');
+    '<a class="btn btn-outline-secondary" href="' . e(url('loginpage/mot_de_passe.php')) . '"><i class="bi bi-key" aria-hidden="true"></i> Changer de mot de passe</a> '
+    . '<a class="btn btn-outline-secondary" href="' . e(url('loginpage/logout.php')) . '"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</a>');
 ?>
 <?php if ($commandeRecente): ?>
     <div class="card border-success mb-4">

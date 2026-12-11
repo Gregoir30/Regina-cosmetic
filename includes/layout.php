@@ -146,6 +146,7 @@ function layout_site_navbar(string $actif): void
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="<?= e(url('loginpage/mycount.php')) ?>"><i class="bi bi-person" aria-hidden="true"></i> Mon compte</a></li>
+                                <li><a class="dropdown-item" href="<?= e(url('loginpage/mot_de_passe.php')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a></li>
                                 <?php if (is_admin()): ?>
                                     <li><a class="dropdown-item" href="<?= e(url('site/frontend/admin.php')) ?>"><i class="bi bi-speedometer2" aria-hidden="true"></i> Administration</a></li>
                                 <?php endif; ?>
@@ -223,6 +224,7 @@ function layout_admin_navbar(): void
     </button>
     <div class="d-none d-md-flex align-items-center gap-3 px-3 text-white-50 small">
         <span><i class="bi bi-person-badge" aria-hidden="true"></i> <?= e(trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? ''))) ?></span>
+        <a class="link-light" href="<?= e(url('loginpage/mot_de_passe.php')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a>
         <a class="link-light" href="<?= e(url('loginpage/logout.php')) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
     </div>
 </header>
