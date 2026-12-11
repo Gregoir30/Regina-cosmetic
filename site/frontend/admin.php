@@ -7,29 +7,12 @@ require_admin();
 // Inclure le fichier de connexion à la base de données
 include_once '../../loginpage/db_connect.php';
 
-// Récupérer le contenu spécifique des autres pages
-$pageContent = '';
-if (isset($_GET['page'])) {
-    $pageName = $_GET['page'];
-    $fileName = 'pages/' . $pageName . '.php';
-    if (file_exists($fileName)) {
-        ob_start();
-        include $fileName;
-        $pageContent = ob_get_clean();
-    } else {
-        $pageContent = '<div class="alert alert-danger">Page non trouvée.</div>';
-    }
-}
-
-
-// ?>
-<?php
 // Traiter la déconnexion
 if (isset($_GET['logout'])) {
     // Détruire toutes les données de session
     session_destroy();
 
-    // Rediriger vers la page "index2.php"
+    // Rediriger vers l'accueil
     header("Location: index.php");
     exit;
 }
