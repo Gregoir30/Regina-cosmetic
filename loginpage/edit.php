@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs['nom'] = 'Le nom est requis.';
     }
     if ($valeurs['prenom'] === '') {
-        $erreurs['prenom'] = 'Le prÃ©nom est requis.';
+        $erreurs['prenom'] = 'Le prénom est requis.';
     }
     if (!filter_var($valeurs['email'], FILTER_VALIDATE_EMAIL)) {
         $erreurs['email'] = 'Adresse email invalide.';
@@ -30,13 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = db()->prepare('SELECT 1 FROM utilisateurs WHERE email = ? AND id <> ? UNION SELECT 1 FROM administrateurs WHERE email = ?');
         $stmt->execute([$valeurs['email'], $id, $valeurs['email']]);
         if ($stmt->fetchColumn()) {
-            $erreurs['email'] = 'Cette adresse est dÃ©jÃ  utilisÃ©e par un autre compte.';
+            $erreurs['email'] = 'Cette adresse est déjà utilisée par un autre compte.';
         }
     }
     if (!$erreurs) {
         db()->prepare('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id = ?')
             ->execute([$valeurs['nom'], $valeurs['prenom'], $valeurs['email'], $id]);
-        redirect_with('loginpage/u_view.php?id=' . $id, 'success', 'Les informations du client ont Ã©tÃ© mises Ã  jour.');
+        redirect_with('loginpage/u_view.php?id=' . $id, 'success', 'Les informations du client ont été mises à jour.');
     }
 }
 
@@ -57,9 +57,9 @@ layout_start('Modifier ' . $nom, ['variante' => 'admin', 'actif' => 'clients']);
     <input type="hidden" name="id" value="<?= $id ?>">
     <div class="row g-3 mb-3">
         <div class="col-sm-6">
-            <label for="prenom" class="form-label">PrÃ©nom</label>
+            <label for="prenom" class="form-label">Prénom</label>
             <input type="text" id="prenom" name="prenom" class="form-control<?= $invalide('prenom') ?>" required maxlength="100" value="<?= e($valeurs['prenom']) ?>">
-            <?= $erreur('prenom', 'Le prÃ©nom est requis.') ?>
+            <?= $erreur('prenom', 'Le prénom est requis.') ?>
         </div>
         <div class="col-sm-6">
             <label for="nom" class="form-label">Nom</label>

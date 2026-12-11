@@ -14,13 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     db()->prepare('UPDATE commandes SET statut = ? WHERE id = ?')->execute([$statut, $id]);
     redirect_with('site/backend/v_commande.php' . (isset($_GET['statut']) ? '?statut=' . rawurlencode((string) $_GET['statut']) : ''),
-        'success', "Commande nÂ° $id : statut mis Ã  jour.");
+        'success', "Commande n° $id : statut mis à jour.");
 }
 
 $filtre = in_array($_GET['statut'] ?? '', STATUTS, true) ? $_GET['statut'] : '';
 $sql = "SELECT c.id, c.date_commande, c.montant_total, c.statut, u.email,
-        COALESCE(CONCAT(u.prenom, ' ', u.nom), 'Client supprimÃ©') AS client,
-        GROUP_CONCAT(CONCAT(d.quantite, ' Ã— ', COALESCE(p.nom, 'produit supprimÃ©')) ORDER BY d.id SEPARATOR ', ') AS articles
+        COALESCE(CONCAT(u.prenom, ' ', u.nom), 'Client supprimé') AS client,
+        GROUP_CONCAT(CONCAT(d.quantite, ' × ', COALESCE(p.nom, 'produit supprimé')) ORDER BY d.id SEPARATOR ', ') AS articles
     FROM commandes c
     LEFT JOIN utilisateurs u ON u.id = c.utilisateur_id
     LEFT JOIN details_commande d ON d.commande_id = c.id
@@ -31,10 +31,10 @@ $sql = "SELECT c.id, c.date_commande, c.montant_total, c.statut, u.email,
 $stmt = db()->prepare($sql);
 $stmt->execute($filtre ? [':statut' => $filtre] : []);
 $commandes = $stmt->fetchAll();
-$libelles = ['en attente' => 'En attente', 'traitee' => 'TraitÃ©e', 'expediee' => 'ExpÃ©diÃ©e', 'livree' => 'LivrÃ©e', 'annulee' => 'AnnulÃ©e'];
+$libelles = ['en attente' => 'En attente', 'traitee' => 'Traitée', 'expediee' => 'Expédiée', 'livree' => 'Livrée', 'annulee' => 'Annulée'];
 
 layout_start('Commandes', ['variante' => 'admin', 'actif' => 'commandes']);
-page_header('Commandes', count($commandes) . ' commande' . (count($commandes) > 1 ? 's' : '') . ($filtre ? ' Â« ' . $libelles[$filtre] . ' Â»' : ''));
+page_header('Commandes', count($commandes) . ' commande' . (count($commandes) > 1 ? 's' : '') . ($filtre ? ' « ' . $libelles[$filtre] . ' »' : ''));
 ?>
 <nav class="category-pills d-flex flex-wrap gap-2 mb-3" aria-label="Filtrer par statut">
     <a class="btn btn-sm <?= $filtre ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= e(url('site/backend/v_commande.php')) ?>">Toutes</a>
@@ -46,7 +46,7 @@ page_header('Commandes', count($commandes) . ' commande' . (count($commandes) > 
 <?php if ($commandes): ?>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th scope="col">NÂ°</th><th scope="col">Date</th><th scope="col">Client</th><th scope="col">Articles</th><th scope="col" class="text-end">Total</th><th scope="col">Statut</th></tr></thead>
+            <thead><tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Client</th><th scope="col">Articles</th><th scope="col" class="text-end">Total</th><th scope="col">Statut</th></tr></thead>
             <tbody>
             <?php foreach ($commandes as $c): ?>
                 <tr>

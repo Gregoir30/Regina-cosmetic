@@ -41,7 +41,7 @@ layout_start($produit['nom'], ['actif' => 'catalogue', 'description' => (string)
                 <input type="hidden" name="id_produit" value="<?= (int) $produit['id'] ?>">
                 <input type="hidden" name="retour" value="site/backend/view_product.php?id=<?= (int) $produit['id'] ?>">
                 <div>
-                    <label for="quantite" class="form-label small">QuantitÃ©</label>
+                    <label for="quantite" class="form-label small">Quantité</label>
                     <input type="number" id="quantite" name="quantite" value="1" min="1" max="<?= min($stock, 99) ?>" class="form-control" style="width:6rem">
                 </div>
                 <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-bag-plus" aria-hidden="true"></i> Ajouter au panier</button>

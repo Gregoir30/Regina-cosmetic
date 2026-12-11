@@ -25,9 +25,9 @@ $valeurs = [
 $erreurs = [];
 
 /**
- * Enregistre l'image envoyÃ©e dans asset/img/produits/ et renvoie son nom de
- * fichier, ou null s'il n'y a pas de fichier. Ajoute un message Ã  $erreurs
- * si le fichier est refusÃ©.
+ * Enregistre l'image envoyée dans asset/img/produits/ et renvoie son nom de
+ * fichier, ou null s'il n'y a pas de fichier. Ajoute un message à $erreurs
+ * si le fichier est refusé.
  */
 function enregistrer_image(array &$erreurs): ?string
 {
@@ -39,15 +39,15 @@ function enregistrer_image(array &$erreurs): ?string
         $erreurs['image'] = "L'image doit faire moins de 2 Mo.";
         return null;
     }
-    // Type rÃ©el du fichier (et non l'extension annoncÃ©e par le navigateur)
+    // Type réel du fichier (et non l'extension annoncée par le navigateur)
     $type = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     if (!isset(IMAGE_TYPES[$type]) || @getimagesize($f['tmp_name']) === false) {
-        $erreurs['image'] = 'Formats acceptÃ©s : JPEG, PNG ou WebP.';
+        $erreurs['image'] = 'Formats acceptés : JPEG, PNG ou WebP.';
         return null;
     }
     $nom = bin2hex(random_bytes(12)) . '.' . IMAGE_TYPES[$type];
     if (!move_uploaded_file($f['tmp_name'], APP_ROOT . '/asset/img/produits/' . $nom)) {
-        $erreurs['image'] = "L'image n'a pas pu Ãªtre enregistrÃ©e.";
+        $erreurs['image'] = "L'image n'a pas pu être enregistrée.";
         return null;
     }
     return $nom;
@@ -68,10 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $erreurs['prix'] = 'Indiquez un prix positif (ex. 12,50).';
     }
     if (!in_array($valeurs['categorie_id'], array_map('intval', array_column($categories, 'id')), true)) {
-        $erreurs['categorie_id'] = 'Choisissez une catÃ©gorie.';
+        $erreurs['categorie_id'] = 'Choisissez une catégorie.';
     }
     if (!ctype_digit((string) $valeurs['stock'])) {
-        $erreurs['stock'] = 'Le stock doit Ãªtre un nombre entier positif ou nul.';
+        $erreurs['stock'] = 'Le stock doit être un nombre entier positif ou nul.';
     }
 
     if (!$erreurs) {
@@ -89,11 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($produit) {
             db()->prepare('UPDATE produits SET nom = ?, description = ?, prix = ?, categorie_id = ?, image_url = ?, stock = ? WHERE id = ?')
                 ->execute([...$donnees, $id]);
-            redirect_with('site/backend/products.php', 'success', 'Â« ' . $valeurs['nom'] . ' Â» a Ã©tÃ© mis Ã  jour.');
+            redirect_with('site/backend/products.php', 'success', '« ' . $valeurs['nom'] . ' » a été mis à jour.');
         }
         db()->prepare('INSERT INTO produits (nom, description, prix, categorie_id, image_url, stock) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute($donnees);
-        redirect_with('site/backend/products.php', 'success', 'Â« ' . $valeurs['nom'] . ' Â» a Ã©tÃ© ajoutÃ© au catalogue.');
+        redirect_with('site/backend/products.php', 'success', '« ' . $valeurs['nom'] . ' » a été ajouté au catalogue.');
     }
 }
 
@@ -110,7 +110,7 @@ layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
 </ol></nav>
 <?php page_header($titre); ?>
 <?php if ($erreurs): ?>
-    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> Le formulaire contient des erreurs : corrigez les champs signalÃ©s.</div>
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> Le formulaire contient des erreurs : corrigez les champs signalés.</div>
 <?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="card card-body needs-validation" novalidate style="max-width:860px">
     <?= csrf_field() ?>
@@ -138,14 +138,14 @@ layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
                     <?= $erreur('stock') ?: '<div class="invalid-feedback">Stock invalide.</div>' ?>
                 </div>
                 <div class="col-sm-4">
-                    <label for="categorie_id" class="form-label">CatÃ©gorie</label>
+                    <label for="categorie_id" class="form-label">Catégorie</label>
                     <select id="categorie_id" name="categorie_id" class="form-select<?= $invalide('categorie_id') ?>" required>
-                        <option value="">Choisirâ€¦</option>
+                        <option value="">Choisir…</option>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $valeurs['categorie_id'] ? ' selected' : '' ?>><?= e($c['nom']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <?= $erreur('categorie_id') ?: '<div class="invalid-feedback">Choisissez une catÃ©gorie.</div>' ?>
+                    <?= $erreur('categorie_id') ?: '<div class="invalid-feedback">Choisissez une catégorie.</div>' ?>
                 </div>
             </div>
         </div>
@@ -159,7 +159,7 @@ layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
         </div>
     </div>
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-primary" data-loading-text="Enregistrementâ€¦"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
+        <button type="submit" class="btn btn-primary" data-loading-text="Enregistrement…"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
         <a class="btn btn-outline-secondary" href="<?= e(url('site/backend/products.php')) ?>">Annuler</a>
     </div>
 </form>

@@ -1,5 +1,5 @@
 <?php
-// Catalogue : tous les produits, filtrables par catÃ©gorie
+// Catalogue : tous les produits, filtrables par catégorie
 require_once __DIR__ . '/../../includes/layout.php';
 require_once __DIR__ . '/../../includes/catalogue.php';
 
@@ -20,7 +20,7 @@ $retour = 'site/frontend/section2.php' . ($categorieId ? '?categorie=' . $catego
 layout_start($categorieNom ?: 'Catalogue', ['actif' => 'catalogue']);
 page_header($categorieNom ?: 'Catalogue', count($produits) . ' produit' . (count($produits) > 1 ? 's' : ''));
 ?>
-<nav class="category-pills d-flex flex-wrap gap-2 mb-4" aria-label="CatÃ©gories">
+<nav class="category-pills d-flex flex-wrap gap-2 mb-4" aria-label="Catégories">
     <a class="btn btn-sm <?= $categorieId ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= e(url('site/frontend/section2.php')) ?>"<?= $categorieId ? '' : ' aria-current="page"' ?>>Tout</a>
     <?php foreach ($categories as $c): $actif = (int) $c['id'] === $categorieId; ?>
         <a class="btn btn-sm <?= $actif ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('site/frontend/section2.php?categorie=' . (int) $c['id'])) ?>"<?= $actif ? ' aria-current="page"' : '' ?>><?= e($c['nom']) ?></a>
@@ -32,6 +32,6 @@ page_header($categorieNom ?: 'Catalogue', count($produits) . ' produit' . (count
         <?php foreach ($produits as $p) { echo carte_produit($p, $retour); } ?>
     </div>
 <?php else: ?>
-    <?= etat_vide('bi-box-seam', 'Aucun produit dans cette catÃ©gorie pour le moment.', '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Voir tout le catalogue</a>') ?>
+    <?= etat_vide('bi-box-seam', 'Aucun produit dans cette catégorie pour le moment.', '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Voir tout le catalogue</a>') ?>
 <?php endif; ?>
 <?php layout_end();

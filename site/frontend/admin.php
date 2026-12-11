@@ -13,20 +13,20 @@ $stats = db()->query("SELECT
         (SELECT COUNT(*) FROM messages) AS messages")->fetch();
 
 $dernieres = db()->query("SELECT c.id, c.date_commande, c.montant_total, c.statut,
-        COALESCE(CONCAT(u.prenom, ' ', u.nom), 'Client supprimÃ©') AS client
+        COALESCE(CONCAT(u.prenom, ' ', u.nom), 'Client supprimé') AS client
     FROM commandes c LEFT JOIN utilisateurs u ON u.id = c.utilisateur_id
     ORDER BY c.date_commande DESC, c.id DESC LIMIT 5")->fetchAll();
 $stockBas = db()->query('SELECT id, nom, stock FROM produits WHERE stock < 10 ORDER BY stock, nom LIMIT 5')->fetchAll();
 
 $tuiles = [
-    ['bi-cash-coin', 'Chiffre d\'affaires', prix($stats['chiffre']), 'site/backend/v_commande.php', 'hors commandes annulÃ©es'],
+    ['bi-cash-coin', 'Chiffre d\'affaires', prix($stats['chiffre']), 'site/backend/v_commande.php', 'hors commandes annulées'],
     ['bi-receipt', 'Commandes', (string) $stats['commandes'], 'site/backend/v_commande.php?statut=' . rawurlencode('en attente'), $stats['en_attente'] . ' en attente'],
     ['bi-people', 'Clients', (string) $stats['clients'], 'loginpage/view.php', 'comptes inscrits'],
     ['bi-box-seam', 'Produits', (string) $stats['produits'], 'site/backend/products.php', $stats['stock_bas'] . ' en stock bas'],
 ];
 
 layout_start('Tableau de bord', ['variante' => 'admin', 'actif' => 'dashboard']);
-page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voici l\'activitÃ© de la boutique.',
+page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voici l\'activité de la boutique.',
     '<a class="btn btn-primary" href="' . e(url('site/backend/edit_admin_product.php')) . '"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau produit</a>');
 ?>
 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
@@ -50,12 +50,12 @@ page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voi
         <section class="card h-100" aria-labelledby="titre-dernieres">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h2 id="titre-dernieres" class="h5 mb-0">DerniÃ¨res commandes</h2>
+                    <h2 id="titre-dernieres" class="h5 mb-0">Dernières commandes</h2>
                     <a href="<?= e(url('site/backend/v_commande.php')) ?>" class="small">Toutes les commandes</a>
                 </div>
                 <?php if ($dernieres): ?>
                     <div class="table-responsive"><table class="table align-middle mb-0">
-                        <thead><tr><th scope="col">NÂ°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
+                        <thead><tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
                         <tbody>
                         <?php foreach ($dernieres as $c): ?>
                             <tr><td><?= (int) $c['id'] ?></td><td><?= e($c['client']) ?></td><td class="text-nowrap"><?= e(date_fr($c['date_commande'])) ?></td><td><?= statut_commande($c['statut']) ?></td><td class="text-end text-nowrap"><?= e(prix($c['montant_total'])) ?></td></tr>
@@ -82,7 +82,7 @@ page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voi
                         <?php endforeach; ?>
                     </ul>
                 <?php else: ?>
-                    <p class="text-body-secondary mb-0">Tous les produits sont bien approvisionnÃ©s.</p>
+                    <p class="text-body-secondary mb-0">Tous les produits sont bien approvisionnés.</p>
                 <?php endif; ?>
             </div>
         </section>

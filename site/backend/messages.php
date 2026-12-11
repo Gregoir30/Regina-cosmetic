@@ -20,9 +20,9 @@ if ($donnees['name'] === '' || $donnees['message'] === '' || !filter_var($donnee
 try {
     db()->prepare('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)')
         ->execute([$donnees['name'], $donnees['email'], $donnees['message']]);
-    redirect_with('site/frontend/section5.php', 'success', 'Votre message a bien Ã©tÃ© envoyÃ©. Nous vous rÃ©pondrons rapidement.');
+    redirect_with('site/frontend/section5.php', 'success', 'Votre message a bien été envoyé. Nous vous répondrons rapidement.');
 } catch (PDOException $e) {
     log_error($e);
     $_SESSION['contact_ancien'] = $donnees;
-    redirect_with('site/frontend/section5.php', 'danger', "Le message n'a pas pu Ãªtre envoyÃ©. Veuillez rÃ©essayer.");
+    redirect_with('site/frontend/section5.php', 'danger', "Le message n'a pas pu être envoyé. Veuillez réessayer.");
 }

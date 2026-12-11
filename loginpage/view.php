@@ -22,7 +22,7 @@ page_header('Clients', count($clients) . ' client' . (count($clients) > 1 ? 's' 
 <form class="mb-3" role="search" method="get" style="max-width:420px">
     <label for="q" class="visually-hidden">Rechercher un client</label>
     <div class="input-group">
-        <input type="search" id="q" name="q" value="<?= e($q) ?>" class="form-control" placeholder="Nom, prÃ©nom ou email">
+        <input type="search" id="q" name="q" value="<?= e($q) ?>" class="form-control" placeholder="Nom, prénom ou email">
         <button class="btn btn-outline-secondary" type="submit" aria-label="Rechercher"><i class="bi bi-search" aria-hidden="true"></i></button>
     </div>
 </form>
@@ -40,9 +40,9 @@ page_header('Clients', count($clients) . ' client' . (count($clients) > 1 ? 's' 
                     <td class="text-end"><?= (int) $u['nb_commandes'] ?></td>
                     <td class="text-end text-nowrap"><?= e(prix($u['total'])) ?></td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . (int) $u['id'])) ?>" title="DÃ©tails" aria-label="DÃ©tails de <?= e($nom) ?>"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . (int) $u['id'])) ?>" title="Détails" aria-label="Détails de <?= e($nom) ?>"><i class="bi bi-eye" aria-hidden="true"></i></a>
                         <a class="btn btn-sm btn-outline-primary" href="<?= e(url('loginpage/edit.php?id=' . (int) $u['id'])) ?>" title="Modifier" aria-label="Modifier <?= e($nom) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                        <?= bouton_supprimer('loginpage/delete.php', (int) $u['id'], 'Supprimer le compte de ' . $nom . ' ? Ses messages seront supprimÃ©s ; ses commandes restent dans l\'historique.', 'Supprimer ' . $nom) ?>
+                        <?= bouton_supprimer('loginpage/delete.php', (int) $u['id'], 'Supprimer le compte de ' . $nom . ' ? Ses messages seront supprimés ; ses commandes restent dans l\'historique.', 'Supprimer ' . $nom) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -50,7 +50,7 @@ page_header('Clients', count($clients) . ' client' . (count($clients) > 1 ? 's' 
         </table>
     </div>
 <?php else: ?>
-    <?= etat_vide('bi-people', $q !== '' ? 'Aucun client ne correspond Ã  cette recherche.' : 'Aucun client inscrit pour le moment.') ?>
+    <?= etat_vide('bi-people', $q !== '' ? 'Aucun client ne correspond à cette recherche.' : 'Aucun client inscrit pour le moment.') ?>
 <?php endif; ?>
 </div>
 <?php layout_end();

@@ -1,5 +1,5 @@
 <?php
-// Administration : envoi d'un post Ã  un ou plusieurs clients (POST + CSRF)
+// Administration : envoi d'un post à un ou plusieurs clients (POST + CSRF)
 require_once __DIR__ . '/../../includes/flash.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_admin();
@@ -20,7 +20,7 @@ if ($titre === '' || $contenu === '') {
     $retourErreur('Indiquez un titre et un message.');
 }
 
-// Â« Tous Â» ou uniquement des identifiants de clients existants
+// « Tous » ou uniquement des identifiants de clients existants
 if ($tous) {
     $ids = db()->query('SELECT id FROM utilisateurs')->fetchAll(PDO::FETCH_COLUMN);
 } elseif ($choisis) {
@@ -44,9 +44,9 @@ try {
     }
     $pdo->commit();
     $n = count($ids);
-    redirect_with('site/frontend/post.php', 'success', $n > 1 ? "Post envoyÃ© Ã  $n clients." : 'Post envoyÃ©.');
+    redirect_with('site/frontend/post.php', 'success', $n > 1 ? "Post envoyé à $n clients." : 'Post envoyé.');
 } catch (PDOException $e) {
     $pdo->rollBack();
     log_error($e);
-    $retourErreur("Le post n'a pas pu Ãªtre envoyÃ©.");
+    $retourErreur("Le post n'a pas pu être envoyé.");
 }
