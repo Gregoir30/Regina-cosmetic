@@ -1,227 +1,166 @@
 <?php
-require_once __DIR__ . '/../../includes/security.php';
-require_once __DIR__ . '/../../includes/db.php';
+// Administration : ajout (sans id) ou modification (?id=) d'un produit
+require_once __DIR__ . '/../../includes/layout.php';
+require_once __DIR__ . '/../../includes/catalogue.php';
 require_admin();
 
-$conn = db();
+const IMAGE_TAILLE_MAX = 2 * 1024 * 1024; // 2 Mo
+const IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
-// Initialisation des variables pour le message de succès ou d'erreur
-$message = '';
-$success = false;
+$id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
+$produit = $id ? produit($id) : null;
+if ($id && !$produit) {
+    redirect_with('site/backend/products.php', 'danger', 'Produit introuvable.');
+}
+$categories = categories();
 
-// Traitement du formulaire de mise à jour
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+$valeurs = [
+    'nom'          => $produit['nom'] ?? '',
+    'description'  => $produit['description'] ?? '',
+    'prix'         => $produit['prix'] ?? '',
+    'categorie_id' => $produit['categorie_id'] ?? '',
+    'stock'        => $produit['stock'] ?? 0,
+    'image_url'    => $produit['image_url'] ?? '',
+];
+$erreurs = [];
+
+/**
+ * Enregistre l'image envoyÃ©e dans asset/img/produits/ et renvoie son nom de
+ * fichier, ou null s'il n'y a pas de fichier. Ajoute un message Ã  $erreurs
+ * si le fichier est refusÃ©.
+ */
+function enregistrer_image(array &$erreurs): ?string
+{
+    $f = $_FILES['image'] ?? null;
+    if (!$f || $f['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > IMAGE_TAILLE_MAX) {
+        $erreurs['image'] = "L'image doit faire moins de 2 Mo.";
+        return null;
+    }
+    // Type rÃ©el du fichier (et non l'extension annoncÃ©e par le navigateur)
+    $type = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    if (!isset(IMAGE_TYPES[$type]) || @getimagesize($f['tmp_name']) === false) {
+        $erreurs['image'] = 'Formats acceptÃ©s : JPEG, PNG ou WebP.';
+        return null;
+    }
+    $nom = bin2hex(random_bytes(12)) . '.' . IMAGE_TYPES[$type];
+    if (!move_uploaded_file($f['tmp_name'], APP_ROOT . '/asset/img/produits/' . $nom)) {
+        $erreurs['image'] = "L'image n'a pas pu Ãªtre enregistrÃ©e.";
+        return null;
+    }
+    return $nom;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    // Vérifie que tous les champs requis sont présents
-    if (isset($_POST['id']) && is_numeric($_POST['id']) &&
-        isset($_POST['nom']) && !empty($_POST['nom']) &&
-        isset($_POST['description']) && !empty($_POST['description']) &&
-        isset($_POST['prix']) && is_numeric($_POST['prix']) &&
-        isset($_POST['categorie']) && !empty($_POST['categorie']) &&
-        isset($_POST['stock']) && is_numeric($_POST['stock']) &&
-        isset($_POST['image_url']) && !empty($_POST['image_url'])) {
+    $valeurs['nom'] = trim((string) ($_POST['nom'] ?? ''));
+    $valeurs['description'] = trim((string) ($_POST['description'] ?? ''));
+    $valeurs['prix'] = str_replace(',', '.', trim((string) ($_POST['prix'] ?? '')));
+    $valeurs['categorie_id'] = (int) ($_POST['categorie_id'] ?? 0);
+    $valeurs['stock'] = trim((string) ($_POST['stock'] ?? ''));
 
-        $id_produit = $_POST['id'];
-        $nom = $_POST['nom'];
-        $description = $_POST['description'];
-        $prix = $_POST['prix'];
-        $categorie_id = $_POST['categorie']; // Utilisation de categorie_id
-        $stock = $_POST['stock'];
-        $image_url = $_POST['image_url'];
+    if ($valeurs['nom'] === '') {
+        $erreurs['nom'] = 'Le nom est requis.';
+    }
+    if (!is_numeric($valeurs['prix']) || (float) $valeurs['prix'] < 0) {
+        $erreurs['prix'] = 'Indiquez un prix positif (ex. 12,50).';
+    }
+    if (!in_array($valeurs['categorie_id'], array_map('intval', array_column($categories, 'id')), true)) {
+        $erreurs['categorie_id'] = 'Choisissez une catÃ©gorie.';
+    }
+    if (!ctype_digit((string) $valeurs['stock'])) {
+        $erreurs['stock'] = 'Le stock doit Ãªtre un nombre entier positif ou nul.';
+    }
 
-        try {
-            // Préparation de la requête SQL de mise à jour
-            $sql = "UPDATE produits SET 
-                        nom = :nom,
-                        description = :description,
-                        prix = :prix,
-                        categorie_id = :categorie_id, 
-                        stock = :stock,
-                        image_url = :image_url 
-                    WHERE id = :id";
-            $stmt = $conn->prepare($sql);
-            $stmt->bindParam(':nom', $nom, PDO::PARAM_STR);
-            $stmt->bindParam(':description', $description, PDO::PARAM_STR);
-            $stmt->bindParam(':prix', $prix, PDO::PARAM_STR);
-            $stmt->bindParam(':categorie_id', $categorie_id, PDO::PARAM_INT); // Mise à jour pour categorie_id
-            $stmt->bindParam(':stock', $stock, PDO::PARAM_INT);
-            $stmt->bindParam(':image_url', $image_url, PDO::PARAM_STR);
-            $stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
-
-            // Exécution de la requête
-            if ($stmt->execute()) {
-                $message = 'Le produit a été mis à jour avec succès.';
-                $success = true;
-                header('location:../frontend/admin.php');
-                exit(); // Assurez-vous d'arrêter le script après la redirection
-            } else {
-                $message = 'Une erreur est survenue lors de la mise à jour du produit.';
-            }
-        } catch (PDOException $e) {
-            $message = "Erreur de connexion à la base de données: " . log_error($e);
+    if (!$erreurs) {
+        $image = enregistrer_image($erreurs);
+        if ($image !== null) {
+            $valeurs['image_url'] = $image;
         }
-    } else {
-        $message = 'Veuillez remplir tous les champs correctement.';
+    }
+
+    if (!$erreurs) {
+        $donnees = [
+            $valeurs['nom'], $valeurs['description'], round((float) $valeurs['prix'], 2),
+            $valeurs['categorie_id'], $valeurs['image_url'] ?: null, (int) $valeurs['stock'],
+        ];
+        if ($produit) {
+            db()->prepare('UPDATE produits SET nom = ?, description = ?, prix = ?, categorie_id = ?, image_url = ?, stock = ? WHERE id = ?')
+                ->execute([...$donnees, $id]);
+            redirect_with('site/backend/products.php', 'success', 'Â« ' . $valeurs['nom'] . ' Â» a Ã©tÃ© mis Ã  jour.');
+        }
+        db()->prepare('INSERT INTO produits (nom, description, prix, categorie_id, image_url, stock) VALUES (?, ?, ?, ?, ?, ?)')
+            ->execute($donnees);
+        redirect_with('site/backend/products.php', 'success', 'Â« ' . $valeurs['nom'] . ' Â» a Ã©tÃ© ajoutÃ© au catalogue.');
     }
 }
 
-// Récupération des informations du produit pour l'affichage du formulaire
-if (isset($_GET['id']) && is_numeric($_GET['id'])) {
-    $id_produit = $_GET['id'];
+/** Classes et message d'erreur d'un champ. */
+$invalide = fn (string $champ) => isset($erreurs[$champ]) ? ' is-invalid' : '';
+$erreur = fn (string $champ) => isset($erreurs[$champ]) ? '<div class="invalid-feedback">' . e($erreurs[$champ]) . '</div>' : '';
 
-    try {
-        // Préparation et exécution de la requête SQL pour récupérer les informations du produit
-        $sql = "SELECT * FROM produits WHERE id = :id";
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
-        $stmt->execute();
-
-        // Récupère les données du produit
-        $produit = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$produit) {
-            die("Produit introuvable.");
-        }
-    } catch (PDOException $e) {
-        die("Erreur de connexion à la base de données: " . log_error($e));
-    }
-} else {
-    die("ID de produit invalide.");
-}
+$titre = $produit ? 'Modifier le produit' : 'Ajouter un produit';
+layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Modifier le produit</title>
-    <style>
-        /* Style global pour le corps de la page */
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 0;
-            color: #333;
-        }
-
-        /* Style pour le conteneur du formulaire */
-        .container {
-            width: 80%;
-            max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Style pour les titres */
-        h1, h2 {
-            color: #007bff;
-            margin-bottom: 20px;
-        }
-
-        /* Style pour les labels du formulaire */
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        /* Style pour les champs de formulaire */
-        input[type="text"], input[type="number"], input[type="url"], textarea, select {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 20px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        /* Style pour les boutons de formulaire */
-        input[type="submit"] {
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-
-        /* Style pour les boutons de formulaire au survol */
-        input[type="submit"]:hover {
-            background-color: #0056b3;
-        }
-
-        /* Style pour les messages de succès ou d'erreur */
-        p {
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-
-        p span {
-            display: block;
-            padding: 10px;
-            border-radius: 4px;
-        }
-
-        p span[style*='color:green;'] {
-            background-color: #d4edda;
-            color: #155724;
-        }
-
-        p span[style*='color:red;'] {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-
-        /* Style pour les zones de texte */
-        textarea {
-            height: 150px;
-            resize: vertical;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <?php if ($message): ?>
-            <p><span style="color:<?= $success ? 'green' : 'red' ?>;"><?= e($message) ?></span></p>
-        <?php endif; ?>
-
-        <form action="" method="post">
-            <?= csrf_field() ?>
-            <input type="hidden" name="id" value="<?php echo htmlspecialchars($produit['id']); ?>">
-            <label for="nom">Nom du produit:</label>
-            <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($produit['nom']); ?>" required><br>
-            <label for="description">Description:</label>
-            <textarea id="description" name="description" required><?php echo htmlspecialchars($produit['description']); ?></textarea><br>
-            <label for="prix">Prix:</label>
-            <input type="number" id="prix" name="prix" step="0.01" value="<?php echo htmlspecialchars($produit['prix']); ?>" required><br>
-            <label for="categorie">Catégorie:</label>
-            <select name="categorie" id="categorie" required>
-                <option value="">Sélectionnez une catégorie</option>
-                <?php
-                $sql = "SELECT * FROM categories";
-                $stmt = $conn->query($sql);
-                if ($stmt->rowCount() > 0) {
-                    while ($categorie = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $selected = $categorie['id'] == $produit['categorie_id'] ? 'selected' : ''; // Assurez-vous de faire correspondre avec le nom de la colonne correcte
-                        echo '<option value="'.$categorie['id'].'" '.$selected.'>'.htmlspecialchars($categorie['nom']).'</option>';
-                    }
-                } else {
-                    echo '<option value="">Aucune catégorie disponible</option>';
-                }
-                ?>
-            </select><br>
-            <label for="stock">Stock:</label>
-            <input type="number" id="stock" name="stock" value="<?php echo htmlspecialchars($produit['stock']); ?>" required><br>
-            <label for="image_url">URL de l'image:</label>
-            <input type="text" id="image_url" name="image_url" value="<?php echo htmlspecialchars($produit['image_url']); ?>" required><br>
-            <input type="submit" value="Mettre à jour">
-        </form>
+<nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="<?= e(url('site/backend/products.php')) ?>">Produits</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><?= e($produit ? $produit['nom'] : 'Nouveau produit') ?></li>
+</ol></nav>
+<?php page_header($titre); ?>
+<?php if ($erreurs): ?>
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> Le formulaire contient des erreurs : corrigez les champs signalÃ©s.</div>
+<?php endif; ?>
+<form method="post" enctype="multipart/form-data" class="card card-body needs-validation" novalidate style="max-width:860px">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= (int) $id ?>">
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <label for="nom" class="form-label">Nom du produit</label>
+                <input type="text" id="nom" name="nom" class="form-control<?= $invalide('nom') ?>" required maxlength="255" value="<?= e($valeurs['nom']) ?>">
+                <?= $erreur('nom') ?: '<div class="invalid-feedback">Le nom est requis.</div>' ?>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea id="description" name="description" rows="5" class="form-control"><?= e($valeurs['description']) ?></textarea>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label for="prix" class="form-label">Prix (<?= e(boutique('devise')) ?>)</label>
+                    <input type="text" inputmode="decimal" id="prix" name="prix" class="form-control<?= $invalide('prix') ?>" required pattern="\d+([.,]\d{1,2})?" value="<?= e($valeurs['prix']) ?>">
+                    <?= $erreur('prix') ?: '<div class="invalid-feedback">Prix invalide (ex. 12,50).</div>' ?>
+                </div>
+                <div class="col-sm-4">
+                    <label for="stock" class="form-label">Stock</label>
+                    <input type="number" id="stock" name="stock" min="0" step="1" class="form-control<?= $invalide('stock') ?>" required value="<?= e($valeurs['stock']) ?>">
+                    <?= $erreur('stock') ?: '<div class="invalid-feedback">Stock invalide.</div>' ?>
+                </div>
+                <div class="col-sm-4">
+                    <label for="categorie_id" class="form-label">CatÃ©gorie</label>
+                    <select id="categorie_id" name="categorie_id" class="form-select<?= $invalide('categorie_id') ?>" required>
+                        <option value="">Choisirâ€¦</option>
+                        <?php foreach ($categories as $c): ?>
+                            <option value="<?= (int) $c['id'] ?>"<?= (int) $c['id'] === (int) $valeurs['categorie_id'] ? ' selected' : '' ?>><?= e($c['nom']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?= $erreur('categorie_id') ?: '<div class="invalid-feedback">Choisissez une catÃ©gorie.</div>' ?>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <p class="form-label mb-2">Image</p>
+            <img src="<?= e(produit_image($valeurs['image_url'])) ?>" alt="Image actuelle du produit" class="img-fluid rounded-3 mb-2 w-100" style="aspect-ratio:4/3;object-fit:cover;background:var(--regina-rose)">
+            <label for="image" class="form-label small"><?= $valeurs['image_url'] ? "Remplacer l'image" : 'Ajouter une image' ?></label>
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm<?= $invalide('image') ?>" aria-describedby="aide-image">
+            <?= $erreur('image') ?>
+            <div id="aide-image" class="form-text">JPEG, PNG ou WebP, 2 Mo maximum.</div>
+        </div>
     </div>
-</body>
-</html>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary" data-loading-text="Enregistrementâ€¦"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="<?= e(url('site/backend/products.php')) ?>">Annuler</a>
+    </div>
+</form>
+<?php layout_end();

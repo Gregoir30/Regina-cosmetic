@@ -1,42 +1,28 @@
 <?php
-require_once __DIR__ . '/../../includes/security.php';
+// Administration : suppression d'un produit (POST + CSRF)
+require_once __DIR__ . '/../../includes/flash.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 require_post();
 csrf_check();
 
-// Vérifie si l'ID du produit à supprimer est présent et numérique
-if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
-    $id_produit = (int) $_POST['id'];
+$id = (int) ($_POST['id'] ?? 0);
+$stmt = db()->prepare('SELECT nom, image_url FROM produits WHERE id = ?');
+$stmt->execute([$id]);
+$produit = $stmt->fetch();
+if (!$produit) {
+    redirect_with('site/backend/products.php', 'warning', 'Ce produit a dÃ©jÃ  Ã©tÃ© supprimÃ©.');
+}
 
-
-    try {
-        // Connexion à la base de données avec PDO
-        $conn = db();
-
-        // Préparation de la requête SQL de suppression
-        $sql = "DELETE FROM produits WHERE id = :id";
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(':id', $id_produit, PDO::PARAM_INT);
-
-        // Exécution de la requête
-        if ($stmt->execute()) {
-            // Redirection vers la page de succès avec un message en paramètre d'URL
-            header("Location: ../frontend/admin.php?success=1&message=Le produit a été supprimé avec succès.");
-            exit();
-        } else {
-            // En cas d'échec de la suppression
-            header("Location: ../frontend/admin.php?success=0&message=Une erreur est survenue lors de la suppression du produit.");
-            exit();
-        }
-    } catch (PDOException $e) {
-        // En cas d'erreur de connexion ou d'exécution de la requête
-        error_log('[Regina] suppression produit : ' . $e->getMessage());
-        header("Location: ../frontend/admin.php?success=0&message=" . urlencode("Erreur lors de la suppression du produit."));
-        exit();
+try {
+    db()->prepare('DELETE FROM produits WHERE id = ?')->execute([$id]);
+    // Supprime l'image du produit (les lignes de commande gardent quantité et prix payé)
+    $image = APP_ROOT . '/asset/img/produits/' . basename((string) $produit['image_url']);
+    if ($produit['image_url'] && is_file($image)) {
+        @unlink($image);
     }
-} else {
-    // Si l'ID du produit n'est pas valide ou absent, redirige vers une page d'erreur
-    header("Location: ../frontend/admin.php?success=0&message=L'ID du produit n'est pas valide ou absent.");
-    exit();
+    redirect_with('site/backend/products.php', 'success', 'Â« ' . $produit['nom'] . ' Â» a Ã©tÃ© supprimÃ©.');
+} catch (PDOException $e) {
+    log_error($e);
+    redirect_with('site/backend/products.php', 'danger', "Le produit n'a pas pu Ãªtre supprimÃ©.");
 }

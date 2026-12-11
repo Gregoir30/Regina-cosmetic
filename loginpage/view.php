@@ -1,170 +1,56 @@
 <?php
-require_once __DIR__ . '/../includes/security.php';
-require_once __DIR__ . '/../includes/db.php';
+// Administration : liste des clients
+require_once __DIR__ . '/../includes/layout.php';
 require_admin();
 
-try {
-    $db = db();
+$q = trim((string) ($_GET['q'] ?? ''));
+$sql = "SELECT u.id, u.nom, u.prenom, u.email, u.date_inscription,
+        COUNT(c.id) AS nb_commandes, COALESCE(SUM(c.montant_total), 0) AS total
+    FROM utilisateurs u
+    LEFT JOIN commandes c ON c.utilisateur_id = u.id"
+    . ($q !== '' ? ' WHERE u.nom LIKE :q1 OR u.prenom LIKE :q2 OR u.email LIKE :q3' : '') . "
+    GROUP BY u.id, u.nom, u.prenom, u.email, u.date_inscription
+    ORDER BY u.date_inscription DESC";
+$stmt = db()->prepare($sql);
+$like = '%' . addcslashes($q, '%_\\') . '%';
+$stmt->execute($q !== '' ? [':q1' => $like, ':q2' => $like, ':q3' => $like] : []);
+$clients = $stmt->fetchAll();
 
-    // Requête pour récupérer tous les utilisateurs
-    $sql = "SELECT * FROM utilisateurs";
-    $stmt = $db->prepare($sql);
-    $stmt->execute();
-
-    // Vérification s'il y a des utilisateurs
-    if ($stmt->rowCount() > 0) {
-        $utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        ?>
-        <!DOCTYPE html>
-        <html lang="fr">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <!-- <link rel="stylesheet" href="styles.css"> -->
-
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
- 
-            <title>Liste des utilisateurs</title>
-            <style>
-                table {
-                    border-collapse: collapse;
-                    width: 100%;
-                }
-                th, td {
-                    border: 1px solid #ddd;
-                    padding: 8px;
-                    text-align: left;
-                }
-                th {
-                    background-color: #f2f2f2;
-                }
-                button[type="button"] {
-    display: block;
-    width: 200px;
-    margin: 20px auto;
-    padding: 10px;
-    background-color: #28a745;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-            </style>
-             <style>
-            a{
-                display: inline-block;
-                padding: 10px;
-                font-size: 1em;
-                border-radius: 5px;
-                text-align: center;
-                transition: background-color 0.3s ease, transform 0.3s ease;
-                color: white;
-                text-decoration: none;
-            }
-            .edit {
-                color: #17B81F;
-            }
-            .edit:hover {
-                color: #0F750F;
-                transform: scale(1.05);
-            }
-            .view {
-                color: #007bff;
-            }
-            .view:hover {
-                color: #0056b3;
-                transform: scale(1.05);
-            }
-            .delete {
-                color: #dc3545;
-            }
-            .delete:hover {
-                color: #c82333;
-                transform: scale(1.05);
-            }
-            .m-1 {
-                margin: 5px;
-            }
-        
-            /* Responsivité */
-            @media (max-width: 768px) {
-                a {
-                    font-size: 0.9em;
-                    padding: 8px;
-                }
-            }
-            @media (max-width: 480px) {
-                a {
-                    width: 100%;
-                    margin-bottom: 5px;
-                }
-                a {
-                    margin-right: 8px;
-                }
-            }
-        </style>
-        </head>
-        <body>
-
-<h2>Liste des utilisateurs</h2>
-<table class="table table-striped">
-    <thead class="thead-dark">
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Prénom</th>
-            <th>Adresse Email</th>
-            <th>Date d'inscription</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php foreach ($utilisateurs as $utilisateur): ?>
-            <tr>
-                <td><?= e($utilisateur['id']) ?></td>
-                <td><?= e($utilisateur['nom']) ?></td>
-                <td><?= e($utilisateur['prenom']) ?></td>
-                <td><?= e($utilisateur['email']) ?></td>
-                <td><?= e($utilisateur['date_inscription']) ?></td>
-                <td>
-    <a href="../../loginpage/u_view.php?id=<?= e($utilisateur['id']) ?>" class="view" title="Détails">
-        <i class="fas fa-eye"></i>
-    </a>
-    <a href="../../loginpage/edit.php?id=<?= e($utilisateur['id']) ?>" class="edit" title="Modifier">
-        <i class="fas fa-pencil-alt"></i>
-    </a>
-    <form action="<?= e(url('loginpage/delete.php')) ?>" method="post" style="display:inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
-        <?= csrf_field() ?>
-        <input type="hidden" name="id" value="<?= (int) $utilisateur['id'] ?>">
-        <button type="submit" class="delete" title="Supprimer" aria-label="Supprimer l'utilisateur" style="border:0;background:none;padding:0;cursor:pointer">
-            <i class="fas fa-trash-alt"></i>
-        </button>
-    </form>
-</td>
-
-            </tr>
-        <?php endforeach; ?>
-    </tbody>
-</table>
-
-            <button type="button" onclick="window.location.href='login.php'">Retour</button>
-
-        </body>
-        </html>
-        <?php
-    } else {
-        echo "Aucun utilisateur inscrit.";
-    }
-} catch (PDOException $e) {
-    echo "Erreur de connexion à la base de données: " . log_error($e);
-}
+layout_start('Clients', ['variante' => 'admin', 'actif' => 'clients']);
+page_header('Clients', count($clients) . ' client' . (count($clients) > 1 ? 's' : ''));
 ?>
-
-
-
-
-
-
+<form class="mb-3" role="search" method="get" style="max-width:420px">
+    <label for="q" class="visually-hidden">Rechercher un client</label>
+    <div class="input-group">
+        <input type="search" id="q" name="q" value="<?= e($q) ?>" class="form-control" placeholder="Nom, prÃ©nom ou email">
+        <button class="btn btn-outline-secondary" type="submit" aria-label="Rechercher"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </div>
+</form>
+<div class="card">
+<?php if ($clients): ?>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th scope="col">Client</th><th scope="col">Email</th><th scope="col">Inscription</th><th scope="col" class="text-end">Commandes</th><th scope="col" class="text-end">Total</th><th scope="col" class="text-end">Actions</th></tr></thead>
+            <tbody>
+            <?php foreach ($clients as $u): $nom = $u['prenom'] . ' ' . $u['nom']; ?>
+                <tr>
+                    <td class="fw-semibold"><?= e($nom) ?></td>
+                    <td><a href="mailto:<?= e($u['email']) ?>"><?= e($u['email']) ?></a></td>
+                    <td class="text-nowrap"><?= e(date_fr($u['date_inscription'], false)) ?></td>
+                    <td class="text-end"><?= (int) $u['nb_commandes'] ?></td>
+                    <td class="text-end text-nowrap"><?= e(prix($u['total'])) ?></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . (int) $u['id'])) ?>" title="DÃ©tails" aria-label="DÃ©tails de <?= e($nom) ?>"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" href="<?= e(url('loginpage/edit.php?id=' . (int) $u['id'])) ?>" title="Modifier" aria-label="Modifier <?= e($nom) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <?= bouton_supprimer('loginpage/delete.php', (int) $u['id'], 'Supprimer le compte de ' . $nom . ' ? Ses messages seront supprimÃ©s ; ses commandes restent dans l\'historique.', 'Supprimer ' . $nom) ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php else: ?>
+    <?= etat_vide('bi-people', $q !== '' ? 'Aucun client ne correspond Ã  cette recherche.' : 'Aucun client inscrit pour le moment.') ?>
+<?php endif; ?>
+</div>
+<?php layout_end();

@@ -1,80 +1,55 @@
 <?php
-require_once __DIR__ . '/../includes/security.php';
+// Administration : fiche d'un client et ses commandes
+require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/../includes/commandes.php';
 require_admin();
+
+$id = (int) ($_GET['id'] ?? 0);
+$stmt = db()->prepare('SELECT id, nom, prenom, email, date_inscription FROM utilisateurs WHERE id = ?');
+$stmt->execute([$id]);
+$u = $stmt->fetch();
+if (!$u) {
+    redirect_with('loginpage/view.php', 'danger', 'Client introuvable.');
+}
+$commandes = commandes_utilisateur($id);
+$nom = $u['prenom'] . ' ' . $u['nom'];
+
+layout_start($nom, ['variante' => 'admin', 'actif' => 'clients']);
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails Utilisateur</title>
-    <!-- Intégration de Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-    <style>
-        .container {
-            border: 1px solid black;
-            border-radius: 12px;
-            box-shadow: 12px 25px 11px rgba(0, 0, 0, 0.1);
-            padding: 20px;
-            margin-top: 20px;
-            position: relative;
-            width: 700px;
-            height: 300px;
-            box-shadow: 12px 25px 11px rgba(0, 0, 0, 0.1);
-        }
-        .card-header {
-            background-color: #007bff;
-            color: #fff;
-            border-radius: 10px 10px 0 0;
-            padding: 10px;
-        }
-        .btn-close {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            border: 1px solid red;
-            background-color: red;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mt-4">
-        <?php
-        require_once 'db_connect.php';
-
-        if (isset($_GET['id'])) {
-            $user_id = $_GET['id'];
-            $sql = "SELECT * FROM utilisateurs WHERE id = :id";
-            $stmt = $db->prepare($sql);
-            $stmt->bindParam(':id', $user_id);
-            $stmt->execute();
-
-            if ($stmt->rowCount() > 0) {
-                $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
-                ?>
-                <div class="card">
-                    <div class="card-header">
-                        Détails de l'Utilisateur <?= e($utilisateur['id']) ?>
-                        <a href='../site/frontend/admin.php' class='btn-close' aria-label='Fermer'><i class='bi bi-x'></i></a>
-                    </div>
-                    <div class="card-body">
-                        <p class="card-title">Nom: <?= e($utilisateur['nom']) ?></p>
-                        <p class="card-text">Prénom: <?= e($utilisateur['prenom']) ?></p>
-                        <p class="card-text">Email: <?= e($utilisateur['email']) ?></p>
-                        <p class="card-text">Date d'inscription: <?= e($utilisateur['date_inscription']) ?></p>
-                    </div>
-                </div>
-                <?php
-            } else {
-                echo "Utilisateur non trouvé.";
-            }
-        } else {
-            echo "ID de l'utilisateur non spécifié.";
-        }
-        ?>
+<nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/view.php')) ?>">Clients</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><?= e($nom) ?></li>
+</ol></nav>
+<?php page_header($nom, 'Client depuis le ' . date_fr($u['date_inscription'], false),
+    '<a class="btn btn-outline-primary" href="' . e(url('loginpage/edit.php?id=' . $id)) . '"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>'
+    . bouton_supprimer('loginpage/delete.php', $id, 'Supprimer le compte de ' . $nom . ' ?', 'Supprimer', false)); ?>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-body">
+            <h2 class="h5">CoordonnÃ©es</h2>
+            <dl class="mb-0">
+                <dt class="small text-body-secondary">Email</dt><dd class="text-break"><a href="mailto:<?= e($u['email']) ?>"><?= e($u['email']) ?></a></dd>
+                <dt class="small text-body-secondary">Commandes</dt><dd><?= count($commandes) ?></dd>
+                <dt class="small text-body-secondary">Total dÃ©pensÃ©</dt><dd class="mb-0"><?= e(prix(array_sum(array_column($commandes, 'montant_total')))) ?></dd>
+            </dl>
+        </div>
     </div>
-    <!-- Intégration de Bootstrap JS (optionnel si non utilisé) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <div class="col-lg-8">
+        <div class="card card-body">
+            <h2 class="h5">Commandes</h2>
+            <?php if ($commandes): ?>
+                <div class="table-responsive"><table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">NÂ°</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($commandes as $c): ?>
+                        <tr><td><?= (int) $c['id'] ?></td><td class="text-nowrap"><?= e(date_fr($c['date_commande'])) ?></td><td class="small"><?= e($c['details'] ?? '') ?></td><td><?= statut_commande($c['statut']) ?></td><td class="text-end text-nowrap"><?= e(prix($c['montant_total'])) ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table></div>
+            <?php else: ?>
+                <p class="text-body-secondary mb-0">Aucune commande.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php layout_end();

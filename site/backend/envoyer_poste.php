@@ -1,38 +1,38 @@
 <?php
-// Envoi d'un post par un administrateur à un ou plusieurs utilisateurs (appelé en AJAX par post.php)
-require_once __DIR__ . '/../../includes/security.php';
+// Administration : envoi d'un post Ã  un ou plusieurs clients (POST + CSRF)
+require_once __DIR__ . '/../../includes/flash.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 require_post();
 csrf_check();
 
-header('Content-Type: text/plain; charset=utf-8');
-
 $titre = trim((string) ($_POST['title'] ?? ''));
 $contenu = trim((string) ($_POST['content'] ?? ''));
-$destinataires = json_decode((string) ($_POST['recipient'] ?? '[]'), true);
+$tous = !empty($_POST['tous']);
+$choisis = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['destinataires'] ?? [])))));
 
-if ($titre === '' || $contenu === '' || !is_array($destinataires) || !$destinataires) {
-    http_response_code(422);
-    exit('Veuillez remplir tous les champs.');
+$retourErreur = function (string $message) use ($titre, $contenu, $tous, $choisis): void {
+    $_SESSION['poste_ancien'] = ['title' => $titre, 'content' => $contenu, 'tous' => $tous, 'destinataires' => $choisis];
+    redirect_with('site/frontend/post.php', 'danger', $message);
+};
+
+if ($titre === '' || $contenu === '') {
+    $retourErreur('Indiquez un titre et un message.');
 }
 
-// « all » = tous les utilisateurs ; sinon uniquement des identifiants existants
-if (in_array('all', $destinataires, true)) {
+// Â« Tous Â» ou uniquement des identifiants de clients existants
+if ($tous) {
     $ids = db()->query('SELECT id FROM utilisateurs')->fetchAll(PDO::FETCH_COLUMN);
+} elseif ($choisis) {
+    $marqueurs = implode(',', array_fill(0, count($choisis), '?'));
+    $stmt = db()->prepare("SELECT id FROM utilisateurs WHERE id IN ($marqueurs)");
+    $stmt->execute($choisis);
+    $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } else {
-    $ids = array_values(array_unique(array_filter(array_map('intval', $destinataires))));
-    if ($ids) {
-        $marqueurs = implode(',', array_fill(0, count($ids), '?'));
-        $stmt = db()->prepare("SELECT id FROM utilisateurs WHERE id IN ($marqueurs)");
-        $stmt->execute($ids);
-        $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
-    }
+    $ids = [];
 }
-
 if (!$ids) {
-    http_response_code(422);
-    exit('Aucun destinataire valide.');
+    $retourErreur('Choisissez au moins un destinataire.');
 }
 
 $pdo = db();
@@ -43,9 +43,10 @@ try {
         $stmt->execute([$titre, $contenu, $id, (int) $_SESSION['user_id']]);
     }
     $pdo->commit();
-    echo count($ids) > 1 ? 'Poste envoyé à ' . count($ids) . ' utilisateurs.' : 'Poste envoyé.';
+    $n = count($ids);
+    redirect_with('site/frontend/post.php', 'success', $n > 1 ? "Post envoyÃ© Ã  $n clients." : 'Post envoyÃ©.');
 } catch (PDOException $e) {
     $pdo->rollBack();
-    http_response_code(500);
-    echo "Erreur lors de l'envoi : " . log_error($e);
+    log_error($e);
+    $retourErreur("Le post n'a pas pu Ãªtre envoyÃ©.");
 }
