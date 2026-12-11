@@ -52,7 +52,7 @@ try {
             <?php endforeach; ?>
         </tbody>
     </table>
-    <button type="button" onclick="window.location.href='logout.php'">Retour</button>
+    <button type="button" onclick="window.location.href='<?= e(url('site/frontend/admin.php')) ?>'">Retour</button>
  <!-- Lien pour se déconnecter, rediriger vers la page de déconnexion -->
 </body>
 </html>

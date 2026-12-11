@@ -1,84 +1,63 @@
 <?php
-session_start();
+// Inscription d'un client
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/db.php';
+start_session();
 
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
+$errors = [];
+$old = ['nom' => '', 'prenom' => '', 'email' => ''];
 
-$conn = new mysqli($servername, $username, $password, $dbname);
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    csrf_check();
 
-// Vérification de la connexion
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
+    $old['nom'] = trim((string) ($_POST['nom'] ?? ''));
+    $old['prenom'] = trim((string) ($_POST['prenom'] ?? ''));
+    $old['email'] = trim((string) ($_POST['email'] ?? ''));
+    $mot_de_passe = (string) ($_POST['mot_de_passe'] ?? '');
 
-// Fonction pour générer un jeton CSRF
-function generateToken() {
-    return bin2hex(random_bytes(32));
-}
+    // Validation des données
+    if ($old['nom'] === '' || $old['prenom'] === '') {
+        $errors[] = "Le nom et le prénom sont requis.";
+    }
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Adresse email invalide.";
+    }
+    if (strlen($mot_de_passe) < 8) {
+        $errors[] = "Le mot de passe doit contenir au moins 8 caractères.";
+    }
 
-// Fonction pour valider le jeton CSRF
-function validateToken($token) {
-    return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
-}
-
-// Générer un jeton CSRF pour le formulaire
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = generateToken();
-}
-
-// Fonction d'inscription
-function register($conn) {
-    if (isset($_POST['nom'], $_POST['prenom'], $_POST['email'], $_POST['mot_de_passe'], $_POST['csrf_token'])) {
-        // Vérifier le jeton CSRF
-        if (!validateToken($_POST['csrf_token'])) {
-            die("Erreur CSRF.");
+    if (!$errors) {
+        // L'email ne doit pas déjà être utilisé (client ou administrateur)
+        $stmt = db()->prepare('SELECT 1 FROM utilisateurs WHERE email = ? UNION SELECT 1 FROM administrateurs WHERE email = ?');
+        $stmt->execute([$old['email'], $old['email']]);
+        if ($stmt->fetchColumn()) {
+            $errors[] = "Un compte existe déjà avec cette adresse email.";
         }
+    }
 
-        // Validation des données
-        $nom = htmlspecialchars(trim($_POST['nom']));
-        $prenom = htmlspecialchars(trim($_POST['prenom']));
-        $email = filter_var(trim($_POST['email']), FILTER_SANITIZE_EMAIL);
-        $mot_de_passe = trim($_POST['mot_de_passe']);
+    if (!$errors) {
+        $role_id = 1; // Rôle par défaut : utilisateur
+        $stmt = db()->prepare('INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role_id) VALUES (?, ?, ?, ?, ?)');
+        $stmt->execute([
+            $old['nom'],
+            $old['prenom'],
+            $old['email'],
+            password_hash($mot_de_passe, PASSWORD_DEFAULT),
+            $role_id,
+        ]);
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            die("Adresse email invalide.");
-        }
+        // Connexion automatique après l'inscription
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) db()->lastInsertId();
+        $_SESSION['email'] = $old['email'];
+        $_SESSION['nom'] = $old['nom'];
+        $_SESSION['prenom'] = $old['prenom'];
+        $_SESSION['role_id'] = $role_id;
+        $_SESSION['user_type'] = 'utilisateur';
 
-        $mot_de_passe_hash = password_hash($mot_de_passe, PASSWORD_DEFAULT); // Hachage du mot de passe
-        $role_id = 1; // Rôle par défaut est 1 (Utilisateur)
-
-        // Préparation de la requête d'insertion
-        $stmt = $conn->prepare("INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role_id) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssi", $nom, $prenom, $email, $mot_de_passe_hash, $role_id);
-
-        if ($stmt->execute()) {
-            // Connexion automatique après l'inscription
-            $_SESSION['email'] = $email;
-            $_SESSION['nom'] = $nom;
-            $_SESSION['prenom'] = $prenom;
-            $_SESSION['role_id'] = $role_id;
-
-            // Redirection vers la page d'accueil après inscription réussie avec informations de session dans l'URL
-            $url = "../site/frontend/index.php?email=" . urlencode($email) . "&nom=" . urlencode($nom) . "&prenom=" . urlencode($prenom) . "&role_id=" . urlencode($role_id);
-            header('Location: ' . $url);
-            exit(); // Assurez-vous de mettre fin à l'exécution du script après la redirection
-        } else {
-            echo "Erreur: " . $stmt->error;
-        }
-
-        $stmt->close();
+        redirect('site/frontend/index.php');
     }
 }
-
-// Gestion des requêtes POST
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    register($conn);
-}
-
-$conn->close();
 ?>
 
 <!DOCTYPE html>
@@ -94,23 +73,30 @@ $conn->close();
 <body>
     <div class="container mt-5">
         <h2>Inscription</h2>
+        <?php if ($errors): ?>
+            <div class="alert alert-danger" role="alert">
+                <?php foreach ($errors as $error): ?>
+                    <div><?= e($error) ?></div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
         <form method="post" action="">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+            <?= csrf_field() ?>
             <div class="mb-3">
                 <label for="nom" class="form-label">Nom :</label>
-                <input type="text" id="nom" name="nom" class="form-control" required>
+                <input type="text" id="nom" name="nom" class="form-control" value="<?= e($old['nom']) ?>" required>
             </div>
             <div class="mb-3">
                 <label for="prenom" class="form-label">Prénom :</label>
-                <input type="text" id="prenom" name="prenom" class="form-control" required>
+                <input type="text" id="prenom" name="prenom" class="form-control" value="<?= e($old['prenom']) ?>" required>
             </div>
             <div class="mb-3">
                 <label for="email" class="form-label">Adresse Email :</label>
-                <input type="email" id="email" name="email" class="form-control" required>
+                <input type="email" id="email" name="email" class="form-control" value="<?= e($old['email']) ?>" required>
             </div>
             <div class="mb-3">
                 <label for="mot_de_passe" class="form-label">Mot de passe :</label>
-                <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" required>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" minlength="8" autocomplete="new-password" required>
             </div>
             <button type="submit" name="register" class="btn btn-primary">S'inscrire</button>
         </form>

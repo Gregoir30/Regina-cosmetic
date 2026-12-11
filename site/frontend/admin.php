@@ -7,15 +7,6 @@ require_admin();
 // Inclure le fichier de connexion à la base de données
 include_once '../../loginpage/db_connect.php';
 
-// Traiter la déconnexion
-if (isset($_GET['logout'])) {
-    // Détruire toutes les données de session
-    session_destroy();
-
-    // Rediriger vers l'accueil
-    header("Location: index.php");
-    exit;
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -213,7 +204,7 @@ if (isset($_GET['logout'])) {
                 <ul class="navbar-nav ml-auto">
                 <ul class="navbar-nav ml-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="?logout=true">Déconnexion</a>
+                        <a class="nav-link" href="<?= e(url('loginpage/logout.php')) ?>">Déconnexion</a>
                     </li>
                 </ul>
             </div>

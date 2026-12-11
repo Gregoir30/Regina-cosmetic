@@ -170,6 +170,7 @@ try {
         </ul>
         <!-- Bouton de déconnexion -->
         <form action="logout.php" method="post">
+            <?= csrf_field() ?>
             <button type="submit" class="logout-button">Se déconnecter</button>
         </form>
         <!-- Afficher l'historique des commandes -->
