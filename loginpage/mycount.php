@@ -1,33 +1,34 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/commandes.php';
 // Page réservée aux utilisateurs connectés
 require_login();
-require "db_connect.php";
 
-// Récupérer l'adresse email de l'utilisateur connecté depuis la session
-$email = $_SESSION['email'];
+$userId = (int) $_SESSION['user_id'];
+$estAdmin = is_admin();
 
-try {
-    // Connexion à la base de données avec PDO
-    $db = db();
+// Informations du compte connecté (table selon le type de compte)
+$table = $estAdmin ? 'administrateurs' : 'utilisateurs';
+$stmt = db()->prepare("SELECT id, nom, prenom, email, date_inscription FROM $table WHERE id = ?");
+$stmt->execute([$userId]);
+$utilisateur = $stmt->fetch();
+if (!$utilisateur) {
+    // Compte supprimé entre-temps : on ferme la session
+    redirect('loginpage/logout.php');
+}
 
-    // Requête SQL pour récupérer les informations de l'utilisateur connecté
-    $sql = "SELECT * FROM utilisateurs WHERE email = :email";
-    $stmt = $db->prepare($sql);
-    $stmt->bindParam(':email', $email, PDO::PARAM_STR);
-    $stmt->execute();
-
-    // Vérifier s'il y a un utilisateur correspondant
-    if ($stmt->rowCount() > 0) {
-        // Récupérer les données de l'utilisateur
-        $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
-    } else {
-        echo "Utilisateur non trouvé.";
-        exit(); // Arrêter l'exécution du script si l'utilisateur n'est pas trouvé
-    }
-} catch (PDOException $e) {
-    echo "Erreur de connexion à la base de données: " . log_error($e);
-    exit(); // Arrêter l'exécution du script en cas d'erreur de connexion à la base de données
+// Historique des commandes et posts reçus (comptes clients uniquement)
+$commandes = $estAdmin ? [] : commandes_utilisateur($userId);
+$posts = [];
+if (!$estAdmin) {
+    $stmt = db()->prepare("SELECT p.titre, p.contenu, p.date_poste,
+            CONCAT(a.prenom, ' ', a.nom) AS expediteur
+        FROM poste p
+        LEFT JOIN administrateurs a ON a.id = p.id_administrateur
+        WHERE p.id_utilisateur = ?
+        ORDER BY p.date_poste DESC");
+    $stmt->execute([$userId]);
+    $posts = $stmt->fetchAll();
 }
 ?>
 <!DOCTYPE html>
@@ -177,67 +178,41 @@ try {
             <h2>Historique des commandes</h2>
             
             <ul>
-                <?php
-                // Requête SQL pour récupérer l'historique des commandes de l'utilisateur connecté
-                $sql = "SELECT * FROM commandes WHERE utilisateur_id = :id ORDER BY date_commande DESC";
-                $stmt = $db->prepare($sql);
-                $stmt->bindParam(':id', $email, PDO::PARAM_STR);
-                $stmt->execute();
-
-                // Vérifier s'il y a des commandes correspondantes
-                if ($stmt->rowCount() > 0) {
-                    // Récupérer et afficher les commandes de l'utilisateur
-                    while ($commande = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        echo '<li>';
-                        echo '<div class="order-info">';
-                        echo '<span><strong>Numéro de commande :</strong> ' . e($commande['numero_commande']) . '</span>';
-                        echo '<span><strong>Date :</strong> ' . e($commande['date_commande']) . '</span>';
-                        echo '</div>';
-                        echo '<div class="order-details">';
-                        echo '<strong>Détails :</strong> ' . e($commande['details']);
-                        echo '</div>';
-                        echo '</li>';
-                    }
-                } else {
-                    echo '<li>Aucune commande trouvée.</li>';
-                }
-                ?>
+                <?php if ($commandes): ?>
+                    <?php foreach ($commandes as $commande): ?>
+                        <li>
+                            <div class="order-info">
+                                <span><strong>Numéro de commande :</strong> <?= e($commande['id']) ?></span>
+                                <span><strong>Date :</strong> <?= e($commande['date_commande']) ?></span>
+                                <span><strong>Statut :</strong> <?= e($commande['statut']) ?></span>
+                                <span><strong>Total :</strong> <?= e($commande['montant_total']) ?> FCFA</span>
+                            </div>
+                            <div class="order-details">
+                                <strong>Détails :</strong> <?= e($commande['details'] ?? '') ?>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <li>Aucune commande trouvée.</li>
+                <?php endif; ?>
             </ul>
         </div>
     </div>
     <details>
         <summary>Mes postes</summary>
         <div class="posts">
-            <?php
-             $sql = 'SELECT * FROM poste WHERE id_receiver = ?';
-             $stmt = db()->prepare($sql);
-             $stmt->execute([$idReceiver]);
- 
-             // Récupérer les résultats
-             $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
- 
-             // Vérifier s'il y a des posts
-             if ($posts) {
-                 foreach ($posts as $post) {
-                     echo '<div class="post">';
-                     echo '<h2>' . htmlspecialchars($post['titre']) . '</h2>';
-                     echo '<p class="date">Posté le ' . htmlspecialchars($post['date_poste']) . '</p>';
- 
-                     // Vérifier et afficher les informations supplémentaires
-                     $nomAdministrateurs = isset($post['nom_adiministrateurs']) ? htmlspecialchars($post['nom_adiministrateurs']) : 'Administrateur inconnu';
-                     $nomUtilisateurs = isset($post['nom_utilisateurs']) ? htmlspecialchars($post['nom_utilisateurs']) : 'Utilisateur inconnu';
- 
-                     echo '<p class="sender">De ' . e($nomAdministrateurs) . '</p>';
-                     echo '<p class="receiver">à ' . e($nomUtilisateurs) . '</p>';
-                     echo '<p>' . nl2br(htmlspecialchars($post['contenu'])) . '</p>';
-                     echo '</div>';
-                 }
-             } else {
-                 echo '<p>Aucun post trouvé.</p>';
-             }
- 
-         
-            ?>
+            <?php if ($posts): ?>
+                <?php foreach ($posts as $post): ?>
+                    <div class="post">
+                        <h2><?= e($post['titre']) ?></h2>
+                        <p class="date">Posté le <?= e($post['date_poste']) ?></p>
+                        <p class="sender">De <?= e($post['expediteur'] ?? 'Administrateur') ?></p>
+                        <p><?= nl2br(e($post['contenu'])) ?></p>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p>Aucun post trouvé.</p>
+            <?php endif; ?>
         </div>
     </details>
 </body>

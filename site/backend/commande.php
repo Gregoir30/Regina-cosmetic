@@ -1,64 +1,47 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
-require_once __DIR__ . '/../../includes/db.php';
+require_once __DIR__ . '/../../includes/commandes.php';
 require_login();
-
-
-$db = db();
 
 // Gestion des actions (validation, modification, suppression)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     if (isset($_POST['valider_commande'])) {
-        if (!empty($_SESSION['panier'])) {
-            try {
-                $montant_total = 0;
-                foreach ($_SESSION['panier'] as $produit) {
-                    $montant_total += $produit['prix'] * $produit['quantite'];
-                }
-
-                $stmt = $db->prepare("INSERT INTO commandes (utilisateur_id, montant_total, date_commande) VALUES (:utilisateur_id, :montant_total, NOW())");
-                $stmt->bindParam(':utilisateur_id', $_SESSION['utilisateur_id']);
-                $stmt->bindParam(':montant_total', $montant_total);
-                $stmt->execute();
-
-                unset($_SESSION['panier']);
-                header("Location: https://wa.me/message/KSKZCGZPXVSPN1");
-                exit;
-            } catch (PDOException $e) {
-                header("Location: ../frontend/section3.php?erreur=1");
-                exit;
-            }
-        } else {
+        if (empty($_SESSION['panier'])) {
             header("Location: ../frontend/section3.php?erreur=2");
             exit;
         }
-    } elseif (isset($_POST['modifier_produit']) && isset($_POST['quantite']) && isset($_POST['id'])) {
-        $quantite = intval($_POST['quantite']);
-        $idProduit = $_POST['id'];
-        if ($quantite > 0) {
-            $_SESSION['panier'][$idProduit]['quantite'] = $quantite;
-        } else {
-            unset($_SESSION['panier'][$idProduit]);
+        try {
+            creer_commande((int) $_SESSION['user_id'], $_SESSION['panier']);
+            unset($_SESSION['panier']);
+            // Suite de la commande sur WhatsApp (comportement d'origine)
+            header("Location: https://wa.me/message/KSKZCGZPXVSPN1");
+            exit;
+        } catch (Throwable $e) {
+            log_error($e);
+            header("Location: ../frontend/section3.php?erreur=1");
+            exit;
         }
-    } elseif (isset($_POST['supprimer_produit']) && isset($_POST['id'])) {
-        $idProduit = $_POST['id'];
-        unset($_SESSION['panier'][$idProduit]);
+    } elseif (isset($_POST['modifier_produit'], $_POST['quantite'], $_POST['id'])) {
+        $quantite = (int) $_POST['quantite'];
+        $idProduit = (int) $_POST['id'];
+        if (isset($_SESSION['panier'][$idProduit])) {
+            if ($quantite > 0) {
+                $_SESSION['panier'][$idProduit]['quantite'] = min($quantite, 99);
+            } else {
+                unset($_SESSION['panier'][$idProduit]);
+            }
+        }
+    } elseif (isset($_POST['supprimer_produit'], $_POST['id'])) {
+        unset($_SESSION['panier'][(int) $_POST['id']]);
     }
+    // Post/Redirect/Get : évite le renvoi du formulaire au rafraîchissement
+    header("Location: commande.php");
+    exit;
 }
 
-// Récupérer les commandes pour affichage
-$commandes = [];
-try {
-    $sql = "SELECT * FROM commandes";
-    $stmt = $db->prepare($sql);
-    $stmt->execute();
-    if ($stmt->rowCount() > 0) {
-        $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-} catch (PDOException $e) {
-    die("Erreur de connexion à la base de données: " . log_error($e));
-}
+// Commandes de l'utilisateur connecté uniquement
+$commandes = commandes_utilisateur((int) $_SESSION['user_id']);
 ?>
 
 <!DOCTYPE html>
@@ -131,14 +114,15 @@ try {
         <p>Votre panier est vide.</p>
     <?php endif; ?>
 
-    <h2>Liste des Commandes</h2>
+    <h2>Mes commandes</h2>
     <?php if (!empty($commandes)): ?>
         <table>
             <thead>
                 <tr>
-                    <th>ID Commande</th>
-                    <th>ID Utilisateur</th>
-                    <th>Date Commande</th>
+                    <th>N° commande</th>
+                    <th>Date</th>
+                    <th>Articles</th>
+                    <th>Statut</th>
                     <th>Total</th>
                 </tr>
             </thead>
@@ -146,8 +130,9 @@ try {
                 <?php foreach ($commandes as $commande): ?>
                     <tr>
                         <td><?php echo htmlspecialchars($commande['id']); ?></td>
-                        <td><?php echo htmlspecialchars($commande['utilisateur_id']); ?></td>
                         <td><?php echo htmlspecialchars($commande['date_commande']); ?></td>
+                        <td><?= e($commande['details']) ?></td>
+                        <td><?= e($commande['statut']) ?></td>
                         <td><?php echo htmlspecialchars($commande['montant_total']); ?> FCFA</td>
                     </tr>
                 <?php endforeach; ?>

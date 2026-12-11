@@ -348,7 +348,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'voir' && isset($_GET['id_produ
         <input type="checkbox" id="confirmer_commande" name="confirmer_commande" required>
         <label for="confirmer_commande">Je confirme ma commande</label>
         <br>
-        <input type="submit" value="Passer la commande">
+        <input type="submit" name="valider_commande" value="Passer la commande">
     </form>
 </body>
 </html>
