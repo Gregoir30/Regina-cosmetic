@@ -12,7 +12,7 @@ Site e-commerce de vente de produits cosmétiques, de soins et d'accessoires de 
 1. Cloner le dépôt dans le dossier web (WAMP : `C:\wamp64\www\Regina-cosmetic`)
    ou n'importe où si vous utilisez le serveur intégré de PHP.
 2. Configurer la connexion si les valeurs par défaut (`localhost`, `root` sans mot de passe,
-   base `base2`) ne conviennent pas :
+   base `regina`) ne conviennent pas :
    copier `config/config.local.php.example` en `config/config.local.php` et l'adapter,
    ou définir les variables d'environnement `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
 3. Créer la base : `php database/migrate.php` (voir ci-dessous).
@@ -62,6 +62,7 @@ Le schéma est géré par des migrations SQL versionnées dans `database/migrati
 |---|---|
 | `001_create_schema.sql` | Tables (InnoDB, utf8mb4), clés étrangères, contraintes d'unicité |
 | `002_seed_catalogue.sql` | Rôles, catégories et catalogue de produits |
+| `003_import_base2.php` | Reprise des données de l'ancienne base `base2`, si elle existe (voir ci-dessous) |
 
 ### Créer / mettre à jour la base
 
@@ -73,12 +74,42 @@ php database/migrate.php --status   # affiche l'état des migrations
 ```
 
 La connexion utilise `config/config.php` (par défaut `root` sans mot de passe sur la
-base `base2`) ; surcharger avec les variables `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
+base `regina`) ; surcharger avec les variables `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
 ou un fichier `config/config.local.php`.
 
 Pour faire évoluer le schéma, **ajouter** un nouveau fichier numéroté
-(ex. `003_ajout_colonne_x.sql`) : une migration déjà appliquée n'est jamais rejouée
+(ex. `004_ajout_colonne_x.sql`, ou `.php` pour un traitement impossible en SQL) : une migration déjà appliquée n'est jamais rejouée
 et ne doit pas être modifiée.
+
+### Reprendre les données de l'ancien site (base2)
+
+L'ancienne base `base2` (tables MyISAM, sans contraintes) n'est pas compatible avec le
+nouveau schéma : elle n'est jamais modifiée. Les données sont copiées dans une nouvelle
+base (`regina` par défaut) par la migration `003_import_base2.php` :
+
+```bash
+# Sauvegarder d'abord l'ancienne base
+mysqldump -uroot base2 > sauvegarde_base2.sql
+
+# Créer la nouvelle base et y importer base2 (source modifiable avec IMPORT_SOURCE_DB)
+php database/migrate.php
+```
+
+Sous PowerShell, pour une autre source : `$env:IMPORT_SOURCE_DB='ancienne_base'; php database/migrate.php`.
+
+L'import :
+- conserve les identifiants (produits, comptes, commandes, posts…) et remplace le
+  catalogue d'exemple par celui de `base2` ;
+- hache les mots de passe stockés en clair (ces comptes doivent changer de mot de passe) ;
+- fusionne les comptes en double (même email) avec le plus ancien ;
+- calcule le montant des commandes et ignore les lignes orphelines ;
+- s'exécute dans une transaction et refuse une base cible qui contient déjà des comptes
+  ou des commandes ;
+- affiche un compte rendu (nombre de lignes, points à vérifier).
+
+Sans base `base2` sur le serveur, la migration n'importe rien (nouvelle installation).
+Si `config.local.php` pointe encore vers `base2`, `migrate.php` s'arrête sans rien modifier
+et indique la commande à utiliser.
 
 ### Créer un administrateur
 

@@ -16,7 +16,7 @@ $env = static function (string $key, $default) {
 $config = [
     'db' => [
         'host' => $env('DB_HOST', 'localhost'),
-        'name' => $env('DB_NAME', 'base2'),
+        'name' => $env('DB_NAME', 'regina'),
         'user' => $env('DB_USER', 'root'),
         'pass' => $env('DB_PASS', ''),
     ],

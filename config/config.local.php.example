@@ -3,7 +3,7 @@
 return [
     'db' => [
         'host' => 'localhost',
-        'name' => 'base2',
+        'name' => 'regina',
         'user' => 'root',
         'pass' => '',
     ],
