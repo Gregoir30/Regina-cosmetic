@@ -195,9 +195,6 @@ include_once '../../loginpage/db_connect.php';
                         <a class="nav-link" href="#utilisateur">Utilisateurs</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#parametre">Paramètres</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link" href="#poste">Postes</a>
                     </li>
                 </ul>
@@ -233,10 +230,6 @@ include_once '../../loginpage/db_connect.php';
         </section>
         <section id="poste" class="section section-commande hidden">
             <?php require_once "./post.php"; ?>
-        </section>
-        <section id="parametre" class="section section-parametre hidden">
-            <h5>Paramètre</h5>
-            <?php require_once "../backend/settings.php"; ?>
         </section>
          
     </div>
