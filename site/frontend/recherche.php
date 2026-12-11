@@ -1,23 +1,22 @@
 <?php
-$host = 'localhost';
-$db = 'base2';
-$user = 'root';
-$pass = '';
+// API de recherche de produits (JSON), appelée par section4.php
+require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 
-// Connexion à la base de données
+header('Content-Type: application/json; charset=utf-8');
+
+$query = trim((string) ($_GET['query'] ?? ''));
+if ($query === '') {
+    echo '[]';
+    exit;
+}
+
 try {
-    $dsn = "mysql:host=$host;dbname=$db;charset=utf8";
-    $pdo = new PDO($dsn, $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-    if (isset($_GET['query'])) {
-        $query = $_GET['query'];
-        $stmt = $pdo->prepare("SELECT * FROM produits WHERE nom LIKE ?");
-        $stmt->execute(["%$query%"]);
-        $produits = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
-        echo json_encode($produits);
-    }
+    // Les jokers LIKE saisis par l'utilisateur (% et _) sont traités comme du texte
+    $stmt = db()->prepare("SELECT * FROM produits WHERE nom LIKE ?");
+    $stmt->execute(['%' . addcslashes($query, '%_\\') . '%']);
+    echo json_encode($stmt->fetchAll());
 } catch (PDOException $e) {
-    echo "Erreur de connexion : " . $e->getMessage();
+    http_response_code(500);
+    echo json_encode(['erreur' => log_error($e)]);
 }

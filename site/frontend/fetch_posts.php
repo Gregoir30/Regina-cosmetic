@@ -1,16 +1,12 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 // Configurations de la base de données
-$host = 'localhost';
-$dbname = 'base2';
-$username = 'root';
-$password = '';
 
 try {
     // Connexion à la base de données avec PDO
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo = db();
 
     // Préparation de la requête SQL pour récupérer les posts
     $stmt = $pdo->prepare("SELECT * FROM poste ORDER BY date_poste DESC");
@@ -110,7 +106,7 @@ try {
 
 } catch (PDOException $e) {
     // Gestion des erreurs de la base de données
-    echo '<p>Erreur SQL: ' . htmlspecialchars($e->getMessage()) . '</p>';
+    echo '<p>Erreur SQL: ' . log_error($e) . '</p>';
 }
 ?>
 <style>

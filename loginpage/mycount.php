@@ -9,8 +9,7 @@ $email = $_SESSION['email'];
 
 try {
     // Connexion à la base de données avec PDO
-    $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db = db();
 
     // Requête SQL pour récupérer les informations de l'utilisateur connecté
     $sql = "SELECT * FROM utilisateurs WHERE email = :email";
@@ -27,7 +26,7 @@ try {
         exit(); // Arrêter l'exécution du script si l'utilisateur n'est pas trouvé
     }
 } catch (PDOException $e) {
-    echo "Erreur de connexion à la base de données: " . $e->getMessage();
+    echo "Erreur de connexion à la base de données: " . log_error($e);
     exit(); // Arrêter l'exécution du script en cas d'erreur de connexion à la base de données
 }
 ?>
@@ -211,7 +210,7 @@ try {
         <div class="posts">
             <?php
              $sql = 'SELECT * FROM poste WHERE id_receiver = ?';
-             $stmt = $pdo->prepare($sql);
+             $stmt = db()->prepare($sql);
              $stmt->execute([$idReceiver]);
  
              // Récupérer les résultats

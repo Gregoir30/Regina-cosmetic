@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 ?>
 <!doctype html>
@@ -61,8 +62,7 @@ require_admin();
                 <?php
                 // Connexion à la base de données avec PDO
                 try {
-                    $pdo = new PDO('mysql:host=localhost;dbname=base2', 'root', '');
-                    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                    $pdo = db();
 
                     // Récupérer la liste des utilisateurs
                     $stmt = $pdo->query("SELECT id, nom, prenom FROM utilisateurs");
@@ -70,7 +70,7 @@ require_admin();
                         echo "<option value='" . htmlspecialchars($row['id'], ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars($row['prenom'], ENT_QUOTES, 'UTF-8') . " " . htmlspecialchars($row['nom'], ENT_QUOTES, 'UTF-8') . "</option>";
                     }
                 } catch (PDOException $e) {
-                    echo "<option disabled>Échec de la connexion : " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</option>";
+                    echo "<option disabled>Échec de la connexion : " . log_error($e) . "</option>";
                 }
                 ?>
             </select>

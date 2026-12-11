@@ -157,10 +157,14 @@
     </div>
 
     <script>
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    }
+
     document.getElementById('searchInput').addEventListener('input', function() {
         let query = this.value;
         if (query.length > 0) {
-            fetch('recherche.php?query=' + query)
+            fetch('recherche.php?query=' + encodeURIComponent(query))
                 .then(response => response.json())
                 .then(data => {
                     let resultsContainer = document.getElementById('searchResults');
@@ -168,20 +172,17 @@
                     data.forEach(product => {
                         let productElement = document.createElement('div');
                         productElement.className = 'card';
+                        // Les données sont échappées avant insertion dans le HTML
                         productElement.innerHTML = `
-                            <form action="section3.php" method="post">   
-                                
+                            <form action="section3.php" method="post">
                                 <div class="card-body">
-                                    <h5 class="card-title">${product.nom}</h5>
-                                    <p class="card-text">${product.description}</p>
-                                    <p class="price">Prix : ${product.prix}€</p>
-                                    <p class="numéro">Numéro : ${product.numero}</p>
-                                    <input type="hidden" name="nom" value="${product.nom}">
-                                    <input type="hidden" name="description" value="${product.description}">
-                                    <input type="hidden" name="prix" value="${product.prix}">
-                                    <input type="hidden" name="numero" value="${product.numero}">
-                                    <input type="hidden" name="image" value="${product.image}">
-                                    <button type="submit" class="buy-button"><i class="fas fa-shopping-cart"></i> Acheter</button>
+                                    <h5 class="card-title">${escapeHtml(product.nom)}</h5>
+                                    <p class="card-text">${escapeHtml(product.description)}</p>
+                                    <p class="price">Prix : ${escapeHtml(product.prix)} €</p>
+                                    <p class="numéro">Numéro : ${escapeHtml(product.id)}</p>
+                                    <input type="hidden" name="id_produit" value="${escapeHtml(product.id)}">
+                                    <input type="hidden" name="quantite" value="1">
+                                    <button type="submit" name="ajouter_panier" class="buy-button"><i class="fas fa-shopping-cart"></i> Acheter</button>
                                 </div>
                             </form>`;
                         resultsContainer.appendChild(productElement);

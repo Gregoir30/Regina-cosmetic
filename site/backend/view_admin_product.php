@@ -1,19 +1,9 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
 
-try {
-    // Connexion à la base de données avec PDO
-    $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Erreur de connexion à la base de données: " . $e->getMessage());
-}
+$conn = db();
 
 // Vérifie si l'ID du produit est passé en paramètre
 if (isset($_GET['id']) && is_numeric($_GET['id'])) {
@@ -33,7 +23,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
             die("Produit introuvable.");
         }
     } catch (PDOException $e) {
-        die("Erreur de connexion à la base de données: " . $e->getMessage());
+        die("Erreur de connexion à la base de données: " . log_error($e));
     }
 } else {
     die("ID de produit invalide.");

@@ -1,19 +1,10 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_login();
 
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
 
-try {
-    $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Erreur de connexion à la base de données: " . $e->getMessage());
-}
+$db = db();
 
 // Gestion des actions (validation, modification, suppression)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -66,7 +57,7 @@ try {
         $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 } catch (PDOException $e) {
-    die("Erreur de connexion à la base de données: " . $e->getMessage());
+    die("Erreur de connexion à la base de données: " . log_error($e));
 }
 ?>
 

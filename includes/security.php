@@ -115,3 +115,13 @@ function require_post(): void
         exit('Méthode non autorisée.');
     }
 }
+
+/**
+ * Journalise une exception et renvoie un texte affichable (déjà échappé) :
+ * le détail technique n'est montré qu'en mode debug.
+ */
+function log_error(Throwable $e): string
+{
+    error_log('[Regina] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    return e(app_config()['debug'] ? $e->getMessage() : 'erreur technique, veuillez réessayer plus tard');
+}

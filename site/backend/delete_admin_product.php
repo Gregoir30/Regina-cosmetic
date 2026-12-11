@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 require_post();
 csrf_check();
@@ -8,16 +9,10 @@ csrf_check();
 if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
     $id_produit = (int) $_POST['id'];
 
-    // Informations de connexion à la base de données
-    $servername = "localhost";
-    $username = "root";
-    $password = "";
-    $dbname = "base2";
 
     try {
         // Connexion à la base de données avec PDO
-        $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $conn = db();
 
         // Préparation de la requête SQL de suppression
         $sql = "DELETE FROM produits WHERE id = :id";

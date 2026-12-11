@@ -1,11 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/db.php';
 require_admin();
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
 
 // Initialisation des variables
 $nom = $prenom = $email = $mot_de_passe = "";
@@ -16,8 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET["id"])) {
     $id_utilisateur = $_GET["id"];
 
     try {
-        $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $db = db();
 
         // Requête pour récupérer les informations de l'utilisateur
         $sql = "SELECT * FROM utilisateurs WHERE id = :id";
@@ -37,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET["id"])) {
             exit(); // Arrêter l'exécution du script
         }
     } catch (PDOException $e) {
-        echo "Erreur de connexion à la base de données: " . $e->getMessage();
+        echo "Erreur de connexion à la base de données: " . log_error($e);
         exit(); // Arrêter l'exécution du script
     }
 }
@@ -65,8 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Si aucune erreur, mise à jour des informations dans la base de données
     if (empty($errors)) {
         try {
-            $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-            $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $db = db();
 
             $sql = "UPDATE utilisateurs SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id";
             $stmt = $db->prepare($sql);
@@ -78,7 +72,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             echo "Informations de l'utilisateur mises à jour avec succès.";
         } catch (PDOException $e) {
-            echo "Erreur de connexion à la base de données: " . $e->getMessage();
+            echo "Erreur de connexion à la base de données: " . log_error($e);
         }
     } else {
         // Affichage des erreurs

@@ -1,22 +1,17 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/db.php';
 require_admin();
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
 
 try {
-    $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db = db();
 
     // Récupérer la liste des utilisateurs depuis la base de données
     $sql = "SELECT * FROM utilisateurs";
     $stmt = $db->query($sql);
     $utilisateurs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    echo "Erreur de connexion à la base de données: " . $e->getMessage();
+    echo "Erreur de connexion à la base de données: " . log_error($e);
 }
 ?>
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
 ?>
 <!doctype html>
@@ -36,16 +37,11 @@ require_admin();
 <body>
 <div class="container mt-5">
     <?php
-    $servername = "localhost";
-    $username = "root";
-    $password = "";
-    $dbname = "base2";
     $user_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
     try {
         // Connexion à la base de données avec PDO
-        $pdo = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo = db();
 
         $sql = "SELECT titre, contenu, date_poste FROM poste WHERE id_utilisateur = :user_id";
         $stmt = $pdo->prepare($sql);
@@ -71,7 +67,7 @@ require_admin();
             echo '<div class="alert alert-info">Aucun poste trouvé pour cet utilisateur.</div>';
         }
     } catch (PDOException $e) {
-        echo "Erreur : " . $e->getMessage();
+        echo "Erreur : " . log_error($e);
     }
     ?>
 </div>

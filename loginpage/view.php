@@ -1,15 +1,10 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/db.php';
 require_admin();
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
 
 try {
-    $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db = db();
 
     // Requête pour récupérer tous les utilisateurs
     $sql = "SELECT * FROM utilisateurs";
@@ -164,7 +159,7 @@ try {
         echo "Aucun utilisateur inscrit.";
     }
 } catch (PDOException $e) {
-    echo "Erreur de connexion à la base de données: " . $e->getMessage();
+    echo "Erreur de connexion à la base de données: " . log_error($e);
 }
 ?>
 

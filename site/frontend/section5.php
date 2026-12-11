@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../includes/security.php'; start_session(); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -68,6 +69,7 @@
         <h1>Contactez-nous</h1>
         <!-- Votre formulaire ici -->
         <form action="../backend/messages.php" method="POST">
+            <?= csrf_field() ?>
             <div class="form-group">
                 <label for="name">Nom :</label>
                 <input type="text" id="name" name="name" required>

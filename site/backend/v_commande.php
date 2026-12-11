@@ -1,26 +1,14 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
 require_admin();
-// Connexion à la base de données
-$servername = "localhost"; // Nom du serveur MySQL
-$username = "root"; // Nom d'utilisateur MySQL
-$password = ""; // Mot de passe MySQL
-$database = "base2"; // Nom de la base de données
-
-// Connexion à la base de données MySQL
-$conn = mysqli_connect($servername, $username, $password, $database);
-
-// Vérifier la connexion
-if (!$conn) {
-    die("La connexion a échoué : " . mysqli_connect_error());
-}
 
 // Requête SQL pour récupérer toutes les commandes
 $sql = "SELECT * FROM commandes";
-$result = mysqli_query($conn, $sql);
+$rows = db()->query($sql)->fetchAll();
 
 // Vérifier si des résultats ont été trouvés
-if (mysqli_num_rows($result) > 0) {
+if ($rows) {
     // Affichage des résultats dans un tableau HTML
     echo "<table border='1'>
     <tr>
@@ -32,7 +20,7 @@ if (mysqli_num_rows($result) > 0) {
     </tr>";
 
     // Parcourir les lignes de résultats
-    while ($row = mysqli_fetch_assoc($result)) {
+    foreach ($rows as $row) {
         echo "<tr>";
         echo "<td>" . e($row["id"]) . "</td>";
         echo "<td>" . e($row["date_commande"]) . "</td>";
@@ -47,6 +35,4 @@ if (mysqli_num_rows($result) > 0) {
     echo "Aucune commande trouvée.";
 }
 
-// Fermer la connexion à la base de données
-mysqli_close($conn);
 ?>

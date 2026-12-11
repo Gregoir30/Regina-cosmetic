@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/db.php';
 require_admin();
 require_post();
 csrf_check();
@@ -7,15 +8,9 @@ csrf_check();
 if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
     $id_utilisateur = (int) $_POST['id'];
 
-    // Connexion à la base de données
-    $servername = "localhost";
-    $username = "root";
-    $password = "";
-    $dbname = "base2";
 
     try {
-        $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $db = db();
 
         // Requête pour supprimer l'utilisateur
         $sql = "DELETE FROM utilisateurs WHERE id = :id";

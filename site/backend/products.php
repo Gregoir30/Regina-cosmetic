@@ -167,7 +167,7 @@ require_admin();
                                 echo "<div class='error-message'>Erreur lors de l'ajout du produit.</div>";
                             }
                         } catch (PDOException $e) {
-                            echo "<div class='error-message'>Erreur de connexion à la base de données: " . $e->getMessage() . "</div>";
+                            echo "<div class='error-message'>Erreur de connexion à la base de données: " . log_error($e) . "</div>";
                         }
                     } else {
                         echo "<div class='error-message'>Veuillez remplir tous les champs correctement.</div>";

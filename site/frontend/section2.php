@@ -120,7 +120,9 @@
 </head>
 <body>
     <?php
-    session_start(); // Démarrer la session
+    require_once __DIR__ . '/../../includes/security.php';
+    require_once __DIR__ . '/../../includes/db.php';
+    start_session();
     require "header.php"; // Inclure le header
     ?>
 
@@ -144,29 +146,16 @@
             const products = {};
 
             <?php
-            // Connexion à la base de données
-            $servername = "localhost";
-            $username = "root";
-            $password = "";
-            $dbname = "base2";
-
-            $conn = new mysqli($servername, $username, $password, $dbname);
-
-            // Vérifier la connexion
-            if ($conn->connect_error) {
-                die("La connexion a échoué : " . $conn->connect_error);
-            }
-
             // Requête SQL pour récupérer les produits par catégorie
             $sql = "SELECT p.id AS id_produit, p.nom AS nom_produit, p.description, p.prix, p.image_url, c.nom AS nom_categorie
                     FROM produits p
                     INNER JOIN categories c ON p.categorie_id = c.id
                     ORDER BY c.nom, p.nom";
-            $result = $conn->query($sql);
+            $rows = db()->query($sql)->fetchAll();
 
-            if ($result->num_rows > 0) {
+            if ($rows) {
                 // Organiser les produits par catégorie
-                while ($row = $result->fetch_assoc()) {
+                foreach ($rows as $row) {
                     // json_encode + JSON_HEX_* : aucune donnée ne peut fermer la balise <script>
                     $cat = json_encode($row["nom_categorie"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                     echo "if (!products[$cat]) { products[$cat] = []; categories.push($cat); }";
@@ -174,8 +163,6 @@
                 }
             }
 
-            // Fermer la connexion à la base de données
-            $conn->close();
             ?>
 
             const categoryMenu = document.querySelector('.category-menu');
