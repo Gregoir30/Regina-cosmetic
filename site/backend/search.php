@@ -147,7 +147,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST["search"])) {
     </header>
     <div class="container">
         <h1>Résultats de la Recherche</h1>
-        <button type="button"><a href="../frontend/index2.php">Retour</a></button>
+        <button type="button"><a href="../frontend/section4.php">Retour</a></button>
         <div class="search-bar">
             <input type="text" id="searchInput" onkeyup="filterFunction()" placeholder="Rechercher des produits...">
         </div>
@@ -171,14 +171,14 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST["search"])) {
                 if ($rows) {
                     foreach ($rows as $row) {
                         echo "<div class='card'>";
-                        echo "<img src='path/to/image.jpg' alt='Image produit'>";
+                        echo "<img src='" . e($row["image_url"]) . "' alt='" . e($row["nom"]) . "'>";
                         echo "<div class='card-body'>";
                         echo "<h3 class='card-title'>" . e($row["nom"]) . "</h3>";
                         echo "<p class='card-text'>" . e($row["description"]) . "</p>";
                         echo "<p class='numéro'>Catégorie : " . e($row["categorie_id"]) . "</p>";
                         echo "<p class='price'>Prix : " . e($row["prix"]) . " €</p>";
                         if (isset($_SESSION['user_id'])) {
-                            echo '<form action="section3.php" method="post">';
+                            echo '<form action="../frontend/section3.php" method="post">';
                             echo '<input type="hidden" name="id_produit" value="' . e($row["id"]) . '">';
                             echo '<input type="hidden" name="quantite" value="1">';
                             echo '<button type="submit" class="buy-button" name="ajouter_panier"><i class="bi bi-cart-fill"></i> Ajouter au panier</button>';

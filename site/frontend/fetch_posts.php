@@ -9,7 +9,13 @@ try {
     $pdo = db();
 
     // Préparation de la requête SQL pour récupérer les posts
-    $stmt = $pdo->prepare("SELECT * FROM poste ORDER BY date_poste DESC");
+    $stmt = $pdo->prepare("SELECT p.*,
+            CONCAT(a.prenom, ' ', a.nom) AS nom_administrateur,
+            CONCAT(u.prenom, ' ', u.nom) AS nom_utilisateur
+        FROM poste p
+        LEFT JOIN administrateurs a ON a.id = p.id_administrateur
+        LEFT JOIN utilisateurs u ON u.id = p.id_utilisateur
+        ORDER BY p.date_poste DESC");
     $stmt->execute();
 
     // Récupération des résultats
@@ -71,11 +77,8 @@ try {
             echo '<h2>' . htmlspecialchars($post['titre']) . '</h2>';
             echo '<p class="date">Posté le ' . htmlspecialchars($post['date_poste']) . '</p>';
 
-            // Vérification si la clé 'nom_adiministrateurs' existe et n'est pas nulle
-            $nomAdministrateurs = isset($post['nom_adiministrateurs']) ? htmlspecialchars($post['nom_adiministrateurs']) : 'Administrateur inconnu';
-
-            // Vérification si la clé 'nom_utilisateurs' existe et n'est pas nulle
-            $nomUtilisateurs = isset($post['nom_utilisateurs']) ? htmlspecialchars($post['nom_utilisateurs']) : 'Utilisateur inconnu';
+            $nomAdministrateurs = $post['nom_administrateur'] ?? 'Administrateur inconnu';
+            $nomUtilisateurs = $post['nom_utilisateur'] ?? 'Utilisateur inconnu';
 
             echo '<p class="sender">De ' . e($nomAdministrateurs) . '</p>';
             echo '<p class="receiver">à ' . e($nomUtilisateurs) . '</p>';
@@ -83,8 +86,6 @@ try {
             
             // Icônes d'action avec titles
             echo '<div class="actions">';
-            echo '<a href="view_post.php?id=' . e($post['id']) . '" class="view" title="Voir le post"><i class="fas fa-eye"></i></a>';
-            echo '<a href="edit_post.php?id=' . e($post['id']) . '" class="edit" title="Modifier le post"><i class="fas fa-edit"></i></a>';
             echo '<form action="delete_post.php" method="post" style="display:inline" onsubmit="return confirm(\'Êtes-vous sûr de vouloir supprimer ce post ?\');">'
                 . csrf_field()
                 . '<input type="hidden" name="id" value="' . (int) $post['id'] . '">'

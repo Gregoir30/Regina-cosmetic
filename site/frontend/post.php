@@ -121,22 +121,26 @@ $(document).ready(function() {
         formData.append('recipient', JSON.stringify(recipients));
         formData.append('title', title);
         formData.append('content', content);
+        formData.append('csrf_token', <?= json_encode(csrf_token()) ?>);
 
-        fetch('', {
+        fetch(<?= json_encode(url('site/backend/envoyer_poste.php')) ?>, {
             method: 'POST',
             body: formData
         })
-        .then(response => response.text())
-        .then(result => {
-            document.getElementById('messageAlert').innerText = result;
-            document.getElementById('messageAlert').classList.add('alert-success');
-            document.getElementById('messageAlert').style.display = 'block';
-            setTimeout(() => {
-                document.getElementById('messageAlert').style.display = 'none';
-            }, 5000);
-            document.querySelector('.was-validated').reset();
-            $('#recipient').val(null).trigger('change');
-            loadPosts(); // Recharger les postes après l'envoi
+        .then(response => response.text().then(text => ({ ok: response.ok, text })))
+        .then(({ ok, text }) => {
+            const alertBox = document.getElementById('messageAlert');
+            alertBox.innerText = text;
+            alertBox.classList.remove('alert-success', 'alert-danger');
+            alertBox.classList.add(ok ? 'alert-success' : 'alert-danger');
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
+            if (ok) {
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+                $('#recipient').val(null).trigger('change');
+                loadPosts(); // Recharger les postes après l'envoi
+            }
         })
         .catch(error => {
             console.error('Erreur:', error);
@@ -148,7 +152,7 @@ $(document).ready(function() {
 
     // Fonction pour charger les postes
     function loadPosts() {
-        fetch('fetch_posts.php')
+        fetch(<?= json_encode(url('site/frontend/fetch_posts.php')) ?>)
         .then(response => response.text())
         .then(result => {
             document.getElementById('postList').innerHTML = result;
@@ -178,7 +182,7 @@ function editPost(postId) {
 function deletePost(postId) {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce poste ?')) {
         // Envoyer une requête pour supprimer le poste via AJAX
-        fetch('delete_post.php', {
+        fetch(<?= json_encode(url('site/frontend/delete_post.php')) ?>, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
