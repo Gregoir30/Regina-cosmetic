@@ -142,6 +142,7 @@ require_admin();
                 require_once '../../loginpage/db_connect.php';
 
                 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['ajouter_produit'])) {
+                    csrf_check();
                     $nom_produit = htmlspecialchars($_POST['nom_produit']);
                     $description = htmlspecialchars($_POST['description']);
                     $prix = floatval($_POST['prix']);
@@ -192,9 +193,13 @@ require_admin();
     <a href="../backend/edit_admin_product.php?id=<?php echo $produit['id']; ?>" class="edit" title="Modifier le produit">
         <i class="fas fa-edit"></i>
     </a>
-    <a href="../backend/delete_admin_product.php?id=<?php echo $produit['id']; ?>" class="delete" title="Supprimer le produit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
-        <i class="fas fa-trash-alt"></i>
-    </a>
+    <form action="<?= e(url('site/backend/delete_admin_product.php')) ?>" method="post" style="display:inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int) $produit['id'] ?>">
+        <button type="submit" class="delete" title="Supprimer le produit" aria-label="Supprimer le produit" style="border:0;background:none;padding:0;cursor:pointer">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+    </form>
 </td>
 
                         </tr>
@@ -210,6 +215,7 @@ require_admin();
 
     <section>
         <form action="" method="post">
+            <?= csrf_field() ?>
             <label for="nom_produit">Nom du produit:</label>
             <input type="text" name="nom_produit" id="nom_produit" required>
             <label for="description">Description:</label>

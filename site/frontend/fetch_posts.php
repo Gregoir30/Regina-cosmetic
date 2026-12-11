@@ -89,7 +89,11 @@ try {
             echo '<div class="actions">';
             echo '<a href="view_post.php?id=' . $post['id'] . '" class="view" title="Voir le post"><i class="fas fa-eye"></i></a>';
             echo '<a href="edit_post.php?id=' . $post['id'] . '" class="edit" title="Modifier le post"><i class="fas fa-edit"></i></a>';
-            echo '<a href="delete_post.php?id=' . $post['id'] . '" class="delete" title="Supprimer le post" onclick="return confirm(\'Êtes-vous sûr de vouloir supprimer ce post ?\');"><i class="fas fa-trash-alt"></i></a>';
+            echo '<form action="delete_post.php" method="post" style="display:inline" onsubmit="return confirm(\'Êtes-vous sûr de vouloir supprimer ce post ?\');">'
+                . csrf_field()
+                . '<input type="hidden" name="id" value="' . (int) $post['id'] . '">'
+                . '<button type="submit" class="delete" title="Supprimer le post" aria-label="Supprimer le post" style="border:0;background:none;padding:0;cursor:pointer"><i class="fas fa-trash-alt"></i></button>'
+                . '</form>';
             echo '</div>';
 
             echo '</div>';

@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/../../includes/security.php';
 require_admin();
+require_once __DIR__ . '/../../includes/db.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    csrf_check();
     if (isset($_POST['id']) && is_numeric($_POST['id'])) {
         try {
-            $pdo = new PDO('mysql:host=localhost;dbname=base2', 'root', '');
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo = db();
 
             $postId = intval($_POST['id']);
             $stmt = $pdo->prepare("DELETE FROM poste WHERE id = :id");
@@ -13,7 +14,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
             echo "Poste supprimé avec succès.";
         } catch (PDOException $e) {
-            echo "Erreur : " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            error_log('[Regina] suppression post : ' . $e->getMessage());
+            echo "Erreur lors de la suppression du poste.";
         }
     } else {
         echo "ID invalide.";

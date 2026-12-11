@@ -184,6 +184,7 @@ function deletePost(postId) {
                 'Content-Type': 'application/x-www-form-urlencoded'
             },
             body: 'id=' + encodeURIComponent(postId)
+                + '&csrf_token=' + encodeURIComponent(<?= json_encode(csrf_token()) ?>)
         })
         .then(response => response.text())
         .then(result => {

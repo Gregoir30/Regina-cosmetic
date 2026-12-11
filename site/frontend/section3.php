@@ -305,7 +305,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'voir' && isset($_GET['id_produ
             echo '<td>';
             echo '<a href="../backend/view_product.php?id=' . urlencode($key) . '" class="view" title="Voir le produit"><i class="fas fa-eye"></i></a>';
             echo '<a href="../backend/edit_product.php?id=' . urlencode($key) . '" class="edit" title="Modifier le produit"><i class="fas fa-edit"></i></a>';
-            echo '<a href="../backend/delete_product.php?id=' . urlencode($key) . '" class="delete" title="Supprimer le produit" onclick="return confirm(\'Êtes-vous sûr de vouloir supprimer ce produit ?\');"><i class="fas fa-trash-alt"></i></a>';
+            echo '<form action="../backend/delete_product.php" method="post" style="display:inline" onsubmit="return confirm(\'Êtes-vous sûr de vouloir supprimer ce produit ?\');">'
+                . csrf_field()
+                . '<input type="hidden" name="id" value="' . e($key) . '">'
+                . '<button type="submit" class="delete" title="Supprimer le produit" aria-label="Supprimer le produit" style="border:0;background:none;padding:0;cursor:pointer"><i class="fas fa-trash-alt"></i></button>'
+                . '</form>';
             echo '</td>';
             echo '</tr>';
         
@@ -340,6 +344,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'voir' && isset($_GET['id_produ
     <!-- Formulaire de commande -->
     <h2>Commander</h2>
     <form method="post" action="../backend/commande.php">
+        <?= csrf_field() ?>
         <input type="checkbox" id="confirmer_commande" name="confirmer_commande" required>
         <label for="confirmer_commande">Je confirme ma commande</label>
         <br>

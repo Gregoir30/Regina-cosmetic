@@ -1,13 +1,15 @@
 <?php
-// Assurez-vous que session_start() est appelé avant tout autre contenu
-session_start();
+require_once __DIR__ . '/../../includes/security.php';
+start_session();
+require_post();
+csrf_check();
 
-// Vérifier si l'ID du produit est défini dans l'URL
-if (!isset($_GET['id']) || empty($_GET['id'])) {
+// Vérifier si l'ID du produit est fourni
+if (!isset($_POST['id']) || $_POST['id'] === '') {
     die("ID du produit manquant.");
 }
 
-$idProduit = $_GET['id'];
+$idProduit = $_POST['id'];
 
 // Vérifier si le produit existe dans le panier
 if (!isset($_SESSION['panier'][$idProduit])) {

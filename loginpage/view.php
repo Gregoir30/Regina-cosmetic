@@ -141,18 +141,14 @@ try {
     <a href="../../loginpage/edit.php?id=<?php echo $utilisateur['id']; ?>" class="edit" title="Modifier">
         <i class="fas fa-pencil-alt"></i>
     </a>
-    <a href="javascript:void(0);" onclick="confirmDelete(<?php echo $utilisateur['id']; ?>);" class="delete" title="Supprimer">
-        <i class="fas fa-trash-alt"></i>
-    </a>
+    <form action="<?= e(url('loginpage/delete.php')) ?>" method="post" style="display:inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+        <?= csrf_field() ?>
+        <input type="hidden" name="id" value="<?= (int) $utilisateur['id'] ?>">
+        <button type="submit" class="delete" title="Supprimer" aria-label="Supprimer l'utilisateur" style="border:0;background:none;padding:0;cursor:pointer">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+    </form>
 </td>
-
-<script>
-function confirmDelete(id) {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
-        window.location.href = '../../loginpage/delete.php?id=' + id;
-    }
-}
-</script>
 
             </tr>
         <?php endforeach; ?>

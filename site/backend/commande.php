@@ -17,6 +17,7 @@ try {
 
 // Gestion des actions (validation, modification, suppression)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
     if (isset($_POST['valider_commande'])) {
         if (!empty($_SESSION['panier'])) {
             try {
@@ -116,11 +117,13 @@ try {
                         <td><?php echo htmlspecialchars($produit['prix']); ?> FCFA</td>
                         <td>
                             <form method="post" style="display:inline;">
+                                <?= csrf_field() ?>
                                 <input type="hidden" name="id" value="<?php echo $key; ?>">
                                 <input type="number" name="quantite" value="<?php echo htmlspecialchars($produit['quantite']); ?>" min="0">
                                 <button type="submit" name="modifier_produit">Modifier</button>
                             </form>
                             <form method="post" style="display:inline;">
+                                <?= csrf_field() ?>
                                 <input type="hidden" name="id" value="<?php echo $key; ?>">
                                 <button type="submit" name="supprimer_produit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">Supprimer</button>
                             </form>
@@ -130,6 +133,7 @@ try {
             </tbody>
         </table>
         <form method="post">
+            <?= csrf_field() ?>
             <button type="submit" name="valider_commande">Valider la commande</button>
         </form>
     <?php else: ?>

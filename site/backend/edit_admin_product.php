@@ -21,6 +21,7 @@ $success = false;
 
 // Traitement du formulaire de mise à jour
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    csrf_check();
     // Vérifie que tous les champs requis sont présents
     if (isset($_POST['id']) && is_numeric($_POST['id']) &&
         isset($_POST['nom']) && !empty($_POST['nom']) &&
@@ -201,6 +202,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
         <?php endif; ?>
 
         <form action="" method="post">
+            <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?php echo htmlspecialchars($produit['id']); ?>">
             <label for="nom">Nom du produit:</label>
             <input type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($produit['nom']); ?>" required><br>

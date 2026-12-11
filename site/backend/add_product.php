@@ -4,6 +4,7 @@ require_admin();
 
 // Vérifier si le formulaire d'ajout de produit a été soumis
 if (isset($_POST['ajouter_produit'])) {
+    csrf_check();
     // Récupérer les données du formulaire
     $nomProduit = $_POST['nom_produit'];
     $description = $_POST['description'];

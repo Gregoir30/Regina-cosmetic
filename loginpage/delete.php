@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
 require_admin();
-if (isset($_GET['id']) && !empty($_GET['id'])) {
-    $id_utilisateur = $_GET['id'];
+require_post();
+csrf_check();
+
+if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
+    $id_utilisateur = (int) $_POST['id'];
 
     // Connexion à la base de données
     $servername = "localhost";

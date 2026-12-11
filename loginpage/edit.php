@@ -44,6 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET["id"])) {
 
 // Traitement du formulaire de modification
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    csrf_check();
     // Récupération des données du formulaire
     $id_utilisateur = $_POST["id"];
     $nom = $_POST["nom"];
@@ -101,6 +102,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <button class="btn-retour" onclick="window.history.back();"> Retour</button>
     <h1>Modifier l'utilisateur</h1>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+        <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?php echo $id_utilisateur; ?>">
         <div>
             <label for="nom">Nom :</label>
