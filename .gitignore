@@ -11,6 +11,7 @@ vendor/
 
 # Configuration locale / secrets
 .env
+.env.example
 config/config.local.php
 
 # Divers
