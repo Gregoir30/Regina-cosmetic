@@ -1,102 +1,48 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contactez-nous - Regina Cosmétics</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../../loginpage/bootstrap.css">
-
-    <link rel="shortcut icon" href="regina.jpg" type="image/jpg">
-
-    <style>
-        /* Styles spécifiques à la page */
-        .container {
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 20px;
-            /*background-color: #fff;*/
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        label {
-            font-weight: bold;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        textarea {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-
-        textarea {
-            resize: vertical;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border-radius: 5px;
-            border: none;
-            background-color: #007bff;
-            color: #fff;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-
-        .btn:hover {
-            background-color: #0056b3;
-        }
-    </style>
-</head>
 <?php
-    require "header.php";
-    ?>
-<body>
-    <div class="container">
-        <h1>Contactez-nous</h1>
-        <!-- Votre formulaire ici -->
-        <form action="../backend/messages.php" method="POST">
-            <div class="form-group">
-                <label for="name">Nom :</label>
-                <input type="text" id="name" name="name" required>
+// Contact
+require_once __DIR__ . '/../../includes/layout.php';
+
+start_session();
+$ancien = $_SESSION['contact_ancien'] ?? [];
+unset($_SESSION['contact_ancien']);
+$valeur = fn (string $cle, string $defaut = '') => e($ancien[$cle] ?? $defaut);
+$nomDefaut = trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? ''));
+
+layout_start('Contact', ['actif' => 'contact']);
+page_header('Contactez-nous', 'Une question sur un produit ou une commande ? Nous vous rÃ©pondons rapidement.');
+?>
+<div class="row g-5">
+    <div class="col-lg-7">
+        <form action="<?= e(url('site/backend/messages.php')) ?>" method="post" class="card card-body needs-validation" novalidate>
+            <?= csrf_field() ?>
+            <div class="mb-3">
+                <label for="name" class="form-label">Nom</label>
+                <input type="text" id="name" name="name" class="form-control" required maxlength="255" autocomplete="name" value="<?= $valeur('name', $nomDefaut) ?>">
+                <div class="invalid-feedback">Indiquez votre nom.</div>
             </div>
-            <div class="form-group">
-                <label for="email">Email :</label>
-                <input type="email" id="email" name="email" required>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" required maxlength="255" autocomplete="email" value="<?= $valeur('email', $_SESSION['email'] ?? '') ?>">
+                <div class="invalid-feedback">Indiquez une adresse email valide.</div>
             </div>
-            <div class="form-group">
-                <label for="message">Message :</label>
-                <textarea id="message" name="message" rows="6" required></textarea>
+            <div class="mb-3">
+                <label for="message" class="form-label">Message</label>
+                <textarea id="message" name="message" rows="6" class="form-control" required maxlength="5000"><?= $valeur('message') ?></textarea>
+                <div class="invalid-feedback">Ã‰crivez votre message.</div>
             </div>
-            <button type="submit" class="btn">Envoyer</button>
+            <div>
+                <button type="submit" class="btn btn-primary" data-loading-text="Envoiâ€¦"><i class="bi bi-send" aria-hidden="true"></i> Envoyer</button>
+            </div>
         </form>
     </div>
-
-
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    <?php
-    // Vérifier si le paramètre 'success' est présent dans l'URL et égal à 'true'
-    if (isset($_GET['success']) && $_GET['success'] == 'true') {
-        // Afficher l'alerte de confirmation en JavaScript
-        echo '<script>alert("Votre message a été envoyé avec succès!");</script>';
-    }
-    ?>
-</body>
-<?php
-require "footer.php"
-?>
-</html>
+    <div class="col-lg-5">
+        <h2 class="h4">Nos coordonnÃ©es</h2>
+        <ul class="list-unstyled">
+            <li class="mb-2"><i class="bi bi-geo-alt text-primary" aria-hidden="true"></i> <?= e(boutique('adresse')) ?></li>
+            <li class="mb-2"><i class="bi bi-telephone text-primary" aria-hidden="true"></i> <a href="tel:<?= e(preg_replace('/\s+/', '', boutique('telephone'))) ?>"><?= e(boutique('telephone')) ?></a></li>
+            <li class="mb-2"><i class="bi bi-envelope text-primary" aria-hidden="true"></i> <a href="mailto:<?= e(boutique('email')) ?>"><?= e(boutique('email')) ?></a></li>
+        </ul>
+        <a class="btn btn-outline-primary" href="<?= e(boutique('whatsapp')) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Nous Ã©crire sur WhatsApp</a>
+    </div>
+</div>
+<?php layout_end();

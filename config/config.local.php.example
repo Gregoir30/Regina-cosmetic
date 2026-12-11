@@ -1,0 +1,11 @@
+<?php
+// Copier ce fichier en config.local.php et adapter les valeurs.
+return [
+    'db' => [
+        'host' => 'localhost',
+        'name' => 'regina',
+        'user' => 'root',
+        'pass' => '',
+    ],
+    'debug' => false,
+];

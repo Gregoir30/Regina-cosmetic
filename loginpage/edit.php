@@ -1,120 +1,80 @@
 <?php
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
+// Administration : modification d'un client
+require_once __DIR__ . '/../includes/layout.php';
+require_admin();
 
-// Initialisation des variables
-$nom = $prenom = $email = $mot_de_passe = "";
-$errors = array();
-
-// Vérification si l'ID de l'utilisateur est défini dans l'URL
-if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET["id"])) {
-    $id_utilisateur = $_GET["id"];
-
-    try {
-        $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        // Requête pour récupérer les informations de l'utilisateur
-        $sql = "SELECT * FROM utilisateurs WHERE id = :id";
-        $stmt = $db->prepare($sql);
-        $stmt->bindParam(':id', $id_utilisateur, PDO::PARAM_INT);
-        $stmt->execute();
-
-        // Vérification si l'utilisateur existe
-        if ($stmt->rowCount() > 0) {
-            $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
-            $nom = $utilisateur["nom"];
-            $prenom = $utilisateur["prenom"];
-            $email = $utilisateur["email"];
-            // Ne pas remplir le mot de passe pour des raisons de sécurité
-        } else {
-            echo "Utilisateur non trouvé.";
-            exit(); // Arrêter l'exécution du script
-        }
-    } catch (PDOException $e) {
-        echo "Erreur de connexion à la base de données: " . $e->getMessage();
-        exit(); // Arrêter l'exécution du script
-    }
+$id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
+$stmt = db()->prepare('SELECT id, nom, prenom, email FROM utilisateurs WHERE id = ?');
+$stmt->execute([$id]);
+$u = $stmt->fetch();
+if (!$u) {
+    redirect_with('loginpage/view.php', 'danger', 'Client introuvable.');
 }
+$valeurs = $u;
+$erreurs = [];
 
-// Traitement du formulaire de modification
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Récupération des données du formulaire
-    $id_utilisateur = $_POST["id"];
-    $nom = $_POST["nom"];
-    $prenom = $_POST["prenom"];
-    $email = $_POST["email"];
-
-    // Validation des données
-    if (empty($nom)) {
-        $errors[] = "Le nom est requis.";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    foreach (['nom', 'prenom', 'email'] as $champ) {
+        $valeurs[$champ] = trim((string) ($_POST[$champ] ?? ''));
     }
-    if (empty($prenom)) {
-        $errors[] = "Le prénom est requis.";
+    if ($valeurs['nom'] === '') {
+        $erreurs['nom'] = 'Le nom est requis.';
     }
-    if (empty($email)) {
-        $errors[] = "L'adresse email est requise.";
+    if ($valeurs['prenom'] === '') {
+        $erreurs['prenom'] = 'Le prÃ©nom est requis.';
     }
-
-    // Si aucune erreur, mise à jour des informations dans la base de données
-    if (empty($errors)) {
-        try {
-            $db = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
-            $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-            $sql = "UPDATE utilisateurs SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id";
-            $stmt = $db->prepare($sql);
-            $stmt->bindParam(':nom', $nom, PDO::PARAM_STR);
-            $stmt->bindParam(':prenom', $prenom, PDO::PARAM_STR);
-            $stmt->bindParam(':email', $email, PDO::PARAM_STR);
-            $stmt->bindParam(':id', $id_utilisateur, PDO::PARAM_INT);
-            $stmt->execute();
-
-            echo "Informations de l'utilisateur mises à jour avec succès.";
-        } catch (PDOException $e) {
-            echo "Erreur de connexion à la base de données: " . $e->getMessage();
-        }
+    if (!filter_var($valeurs['email'], FILTER_VALIDATE_EMAIL)) {
+        $erreurs['email'] = 'Adresse email invalide.';
     } else {
-        // Affichage des erreurs
-        foreach ($errors as $error) {
-            echo "<p>$error</p>";
+        $stmt = db()->prepare('SELECT 1 FROM utilisateurs WHERE email = ? AND id <> ? UNION SELECT 1 FROM administrateurs WHERE email = ?');
+        $stmt->execute([$valeurs['email'], $id, $valeurs['email']]);
+        if ($stmt->fetchColumn()) {
+            $erreurs['email'] = 'Cette adresse est dÃ©jÃ  utilisÃ©e par un autre compte.';
         }
     }
+    if (!$erreurs) {
+        db()->prepare('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id = ?')
+            ->execute([$valeurs['nom'], $valeurs['prenom'], $valeurs['email'], $id]);
+        redirect_with('loginpage/u_view.php?id=' . $id, 'success', 'Les informations du client ont Ã©tÃ© mises Ã  jour.');
+    }
 }
+
+$invalide = fn (string $c) => isset($erreurs[$c]) ? ' is-invalid' : '';
+$erreur = fn (string $c, string $defaut) => '<div class="invalid-feedback">' . e($erreurs[$c] ?? $defaut) . '</div>';
+$nom = $u['prenom'] . ' ' . $u['nom'];
+
+layout_start('Modifier ' . $nom, ['variante' => 'admin', 'actif' => 'clients']);
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-
-    <title>Modifier l'utilisateur</title>
-</head>
-<body>
-<button class="btn-retour" onclick="window.history.back();"> Retour</button>
-    <h1>Modifier l'utilisateur</h1>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
-        <input type="hidden" name="id" value="<?php echo $id_utilisateur; ?>">
-        <div>
-            <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" value="<?php echo $nom; ?>" required>
+<nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/view.php')) ?>">Clients</a></li>
+    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/u_view.php?id=' . $id)) ?>"><?= e($nom) ?></a></li>
+    <li class="breadcrumb-item active" aria-current="page">Modifier</li>
+</ol></nav>
+<?php page_header('Modifier le client'); ?>
+<form method="post" class="card card-body needs-validation" novalidate style="max-width:560px">
+    <?= csrf_field() ?>
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label for="prenom" class="form-label">PrÃ©nom</label>
+            <input type="text" id="prenom" name="prenom" class="form-control<?= $invalide('prenom') ?>" required maxlength="100" value="<?= e($valeurs['prenom']) ?>">
+            <?= $erreur('prenom', 'Le prÃ©nom est requis.') ?>
         </div>
-        <div>
-            <label for="prenom">Prénom :</label>
-            <input type="text" id="prenom" name="prenom" value="<?php echo $prenom; ?>" required>
+        <div class="col-sm-6">
+            <label for="nom" class="form-label">Nom</label>
+            <input type="text" id="nom" name="nom" class="form-control<?= $invalide('nom') ?>" required maxlength="100" value="<?= e($valeurs['nom']) ?>">
+            <?= $erreur('nom', 'Le nom est requis.') ?>
         </div>
-        <div>
-            <label for="email">Adresse Email :</label>
-            <input type="email" id="email" name="email" value="<?php echo $email; ?>" required>
-        </div>
-        <button type="submit">Enregistrer les modifications</button>
-    </form>
-    <button type="button" onclick="window.location.href='view.php'">Voir les utilisateurs</button>
-
-</body>
-</html>
+    </div>
+    <div class="mb-4">
+        <label for="email" class="form-label">Adresse email</label>
+        <input type="email" id="email" name="email" class="form-control<?= $invalide('email') ?>" required maxlength="255" value="<?= e($valeurs['email']) ?>">
+        <?= $erreur('email', 'Adresse email invalide.') ?>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . $id)) ?>">Annuler</a>
+    </div>
+</form>
+<?php layout_end();

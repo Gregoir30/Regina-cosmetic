@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Image du produit indisponible">
+  <rect width="400" height="300" fill="#f6ece8"/>
+  <g fill="none" stroke="#b08d57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".75">
+    <path d="M170 110h60v20h-60z"/>
+    <path d="M178 130h44l8 70a10 10 0 0 1-10 11h-40a10 10 0 0 1-10-11z"/>
+    <path d="M188 92h24v18h-24z"/>
+  </g>
+</svg>

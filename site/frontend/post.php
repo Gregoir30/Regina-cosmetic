@@ -1,197 +1,74 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Envoyer un Message</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <style>
-        .was-validated {
-            display: flex;
-            flex-direction: column;
-            border: 1px solid #ced4da;
-            background-color: #ffffff;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        .container {
-            max-width: 800px;
-            margin-top: 20px;
-        }
-        .form-control:invalid {
-            border-color: #dc3545;
-        }
-        .form-control:valid {
-            border-color: #198754;
-        }
-        .alert {
-            display: none;
-        }
-        .list-group-item {
-            position: relative;
-            padding: 1rem;
-            margin-bottom: -1px;
-            background-color: #fff;
-            border: 1px solid #ddd;
-        }
-        .list-group-item .btn-group {
-            position: absolute;
-            right: 0;
-            top: 0;
-            margin: 5px;
-        }
-    </style>
-</head>
-<body>
-<div class="container mt-5">
-    <!-- Formulaire d'envoi de message -->
-    <div class="was-validated">
-        <h1 class="mb-4">Envoyer un Poste</h1>
-        <div id="messageAlert" class="alert alert-success mb-3" role="alert"></div>
-        <div class="mb-3">
-            <label for="recipient" class="form-label">Sélectionner l'utilisateur</label>
-            <select class="form-control" id="recipient" name="recipient[]" multiple required>
-                <option value="all">Tous les utilisateurs</option>
-                <?php
-                // Connexion à la base de données avec PDO
-                try {
-                    $pdo = new PDO('mysql:host=localhost;dbname=base2', 'root', '');
-                    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+<?php
+// Administration : envoyer des posts aux clients et consulter les posts envoyÃ©s
+require_once __DIR__ . '/../../includes/layout.php';
+require_admin();
 
-                    // Récupérer la liste des utilisateurs
-                    $stmt = $pdo->query("SELECT id, nom, prenom FROM utilisateurs");
-                    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        echo "<option value='" . htmlspecialchars($row['id'], ENT_QUOTES, 'UTF-8') . "'>" . htmlspecialchars($row['prenom'], ENT_QUOTES, 'UTF-8') . " " . htmlspecialchars($row['nom'], ENT_QUOTES, 'UTF-8') . "</option>";
-                    }
-                } catch (PDOException $e) {
-                    echo "<option disabled>Échec de la connexion : " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</option>";
-                }
-                ?>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label for="title" class="form-label">Titre</label>
-            <input type="text" class="form-control" id="title" name="title" placeholder="Titre du message" required>
-        </div>
-        <div class="mb-3">
-            <label for="content" class="form-label">Message</label>
-            <textarea class="form-control" id="content" name="content" rows="3" required></textarea>
-        </div>
-        <button id="submit" class="btn btn-primary">Envoyer</button>
-        <button type="reset" class="btn btn-danger">Réinitialiser</button>
+$clients = db()->query("SELECT id, CONCAT(prenom, ' ', nom) AS nom, email FROM utilisateurs ORDER BY prenom, nom")->fetchAll();
+$posts = db()->query("SELECT p.id, p.titre, p.contenu, p.date_poste,
+        COALESCE(CONCAT(a.prenom, ' ', a.nom), 'Administrateur supprimÃ©') AS expediteur,
+        COALESCE(CONCAT(u.prenom, ' ', u.nom), 'Client supprimÃ©') AS destinataire
+    FROM poste p
+    LEFT JOIN administrateurs a ON a.id = p.id_administrateur
+    LEFT JOIN utilisateurs u ON u.id = p.id_utilisateur
+    ORDER BY p.date_poste DESC, p.id DESC
+    LIMIT 100")->fetchAll();
+
+start_session();
+$ancien = $_SESSION['poste_ancien'] ?? [];
+unset($_SESSION['poste_ancien']);
+
+layout_start('Posts', ['variante' => 'admin', 'actif' => 'posts']);
+page_header('Posts aux clients', 'Les messages envoyÃ©s apparaissent dans l\'espace Â« Mon compte Â» des destinataires.');
+?>
+<div class="row g-4">
+    <div class="col-xl-5">
+        <form action="<?= e(url('site/backend/envoyer_poste.php')) ?>" method="post" class="card card-body needs-validation" novalidate>
+            <h2 class="h5">Nouveau post</h2>
+            <?= csrf_field() ?>
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Destinataires</legend>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="tous" name="tous" value="1"<?= !empty($ancien['tous']) ? ' checked' : '' ?>>
+                    <label class="form-check-label fw-semibold" for="tous">Tous les clients (<?= count($clients) ?>)</label>
+                </div>
+                <label for="destinataires" class="form-label small">Ou choisir des clients (Ctrl/Cmd + clic pour en sÃ©lectionner plusieurs)</label>
+                <select id="destinataires" name="destinataires[]" class="form-select" multiple size="6">
+                    <?php foreach ($clients as $c): ?>
+                        <option value="<?= (int) $c['id'] ?>"<?= in_array((int) $c['id'], array_map('intval', $ancien['destinataires'] ?? []), true) ? ' selected' : '' ?>><?= e($c['nom']) ?> (<?= e($c['email']) ?>)</option>
+                    <?php endforeach; ?>
+                </select>
+            </fieldset>
+            <div class="mb-3">
+                <label for="title" class="form-label">Titre</label>
+                <input type="text" id="title" name="title" class="form-control" required maxlength="255" value="<?= e($ancien['title'] ?? '') ?>">
+                <div class="invalid-feedback">Indiquez un titre.</div>
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">Message</label>
+                <textarea id="content" name="content" rows="5" class="form-control" required><?= e($ancien['content'] ?? '') ?></textarea>
+                <div class="invalid-feedback">Ã‰crivez le message.</div>
+            </div>
+            <div><button type="submit" class="btn btn-primary" data-loading-text="Envoiâ€¦"><i class="bi bi-send" aria-hidden="true"></i> Envoyer</button></div>
+        </form>
     </div>
-
-    <!-- Liste des postes -->
-    <h2 class="mt-5">Liste des Postes</h2>
-    <div id="postList" class="list-group">
-        <!-- Les postes seront affichés ici -->
+    <div class="col-xl-7">
+        <div class="card card-body">
+            <h2 class="h5">Posts envoyÃ©s</h2>
+            <?php if ($posts): ?>
+                <?php foreach ($posts as $p): ?>
+                    <article class="border-top pt-3 mt-3 d-flex justify-content-between gap-3">
+                        <div>
+                            <h3 class="h6 mb-1"><?= e($p['titre']) ?></h3>
+                            <p class="small text-body-secondary mb-2">Ã€ <?= e($p['destinataire']) ?>, le <?= e(date_fr($p['date_poste'])) ?> par <?= e($p['expediteur']) ?></p>
+                            <p class="mb-0 small"><?= nl2br(e($p['contenu'])) ?></p>
+                        </div>
+                        <div class="flex-shrink-0"><?= bouton_supprimer('site/frontend/delete_post.php', (int) $p['id'], 'Supprimer ce post ? Le client ne le verra plus.', 'Supprimer le post') ?></div>
+                    </article>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <?= etat_vide('bi-megaphone', 'Aucun post envoyÃ© pour le moment.') ?>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script>
-$(document).ready(function() {
-    // Initialiser Select2
-    $('#recipient').select2({
-        placeholder: 'Sélectionnez les utilisateurs',
-        width: '100%',
-        allowClear: true
-    });
-
-    // Fonction pour envoyer le message
-    document.getElementById('submit').addEventListener('click', function() {
-        var formData = new FormData();
-        var recipients = Array.from(document.getElementById('recipient').selectedOptions).map(option => option.value);
-        var title = document.getElementById('title').value.trim();
-        var content = document.getElementById('content').value.trim();
-
-        if (!title || !content || (recipients.length === 0)) {
-            alert('Veuillez remplir tous les champs.');
-            return;
-        }
-
-        formData.append('recipient', JSON.stringify(recipients));
-        formData.append('title', title);
-        formData.append('content', content);
-
-        fetch('', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.text())
-        .then(result => {
-            document.getElementById('messageAlert').innerText = result;
-            document.getElementById('messageAlert').classList.add('alert-success');
-            document.getElementById('messageAlert').style.display = 'block';
-            setTimeout(() => {
-                document.getElementById('messageAlert').style.display = 'none';
-            }, 5000);
-            document.querySelector('.was-validated').reset();
-            $('#recipient').val(null).trigger('change');
-            loadPosts(); // Recharger les postes après l'envoi
-        })
-        .catch(error => {
-            console.error('Erreur:', error);
-            document.getElementById('messageAlert').innerText = 'Une erreur est survenue. Veuillez réessayer.';
-            document.getElementById('messageAlert').classList.add('alert-danger');
-            document.getElementById('messageAlert').style.display = 'block';
-        });
-    });
-
-    // Fonction pour charger les postes
-    function loadPosts() {
-        fetch('fetch_posts.php')
-        .then(response => response.text())
-        .then(result => {
-            document.getElementById('postList').innerHTML = result;
-        })
-        .catch(error => {
-            console.error('Erreur:', error);
-        });
-    }
-
-    // Charger les postes lors du chargement de la page
-    loadPosts();
-});
-
-// Fonction pour voir plus de détails du poste
-function viewPost(postId) {
-    // Vous pouvez afficher une modal avec plus de détails ici
-    alert('Voir plus pour le poste ID: ' + postId);
-}
-
-// Fonction pour modifier un poste
-function editPost(postId) {
-    // Vous pouvez rediriger vers une page de modification ou afficher un formulaire pour modifier le poste
-    alert('Modifier le poste ID: ' + postId);
-}
-
-// Fonction pour supprimer un poste
-function deletePost(postId) {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce poste ?')) {
-        // Envoyer une requête pour supprimer le poste via AJAX
-        fetch('delete_post.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: 'id=' + encodeURIComponent(postId)
-        })
-        .then(response => response.text())
-        .then(result => {
-            alert(result);
-            location.reload(); // Recharger la page pour voir les modifications
-        })
-        .catch(error => {
-            console.error('Erreur:', error);
-            alert('Une erreur est survenue lors de la suppression.');
-        });
-    }
-}
-</script>
-</body>
-</html>
+<?php layout_end();
