@@ -1,3 +1,14 @@
+<?php
+require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
+start_session();
+
+// Cette page ne traite que les recherches envoyées en POST
+if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST["search"])) {
+    header("Location: ../frontend/section4.php");
+    exit();
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -142,34 +153,23 @@
         </div>
         <div class="products-container">
             <?php
-            session_start();
-
             if (!isset($_SESSION['user_id'])) {
                 echo "<p>Veuillez vous connecter pour effectuer une recherche.</p>";
                 exit();
             }
 
-            if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["search"])) {
-                $servername = "localhost";
-                $username = "root";
-                $password = "";
-                $dbname = "base2";
+            {
+                // Échapper les jokers LIKE (% et _) saisis par l'utilisateur
+                $like = '%' . addcslashes((string) $_POST["search"], '%_\\') . '%';
+                $stmt = db()->prepare("SELECT * FROM produits
+                        WHERE nom LIKE :q1
+                        OR description LIKE :q2
+                        OR categorie_id IN (SELECT id FROM categories WHERE nom LIKE :q3)");
+                $stmt->execute([':q1' => $like, ':q2' => $like, ':q3' => $like]);
+                $rows = $stmt->fetchAll();
 
-                $conn = new mysqli($servername, $username, $password, $dbname);
-
-                if ($conn->connect_error) {
-                    die("La connexion a échoué : " . $conn->connect_error);
-                }
-
-                $search = mysqli_real_escape_string($conn, $_POST["search"]);
-                $sql = "SELECT * FROM produits 
-                        WHERE nom LIKE '%$search%' 
-                        OR description LIKE '%$search%' 
-                        OR categorie_id IN (SELECT id FROM categories WHERE nom LIKE '%$search%')";
-                $result = $conn->query($sql);
-
-                if ($result->num_rows > 0) {
-                    while ($row = $result->fetch_assoc()) {
+                if ($rows) {
+                    foreach ($rows as $row) {
                         echo "<div class='card'>";
                         echo "<img src='path/to/image.jpg' alt='Image produit'>";
                         echo "<div class='card-body'>";
@@ -191,11 +191,6 @@
                 } else {
                     echo "<p>Aucun résultat trouvé.</p>";
                 }
-
-                $conn->close();
-            } else {
-                header("Location: ../index.php");
-                exit();
             }
             ?>
         </div>

@@ -1,57 +1,32 @@
 <?php
-// Assurez-vous que session_start() est appelé avant tout autre contenu
-session_start();
-
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
-
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Vérifier la connexion
-if ($conn->connect_error) {
-    die("La connexion a échoué : " . $conn->connect_error);
-}
+require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
+start_session();
 
 // Gérer l'ajout au panier si le formulaire est soumis
 if (isset($_POST['ajouter_panier'])) {
-    // Vérifier si les données sont définies et non vides
-    if (isset($_POST['id_produit']) && isset($_POST['quantite']) && !empty($_POST['id_produit']) && !empty($_POST['quantite'])) {
-        $idProduit = $_POST['id_produit'];
-        $quantite = $_POST['quantite'];
+    $idProduit = filter_input(INPUT_POST, 'id_produit', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $quantite = filter_input(INPUT_POST, 'quantite', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99]]);
 
-        // Fonction pour ajouter un produit au panier
-        function ajouterAuPanier($idProduit, $quantite, $conn) {
-            // Récupérer les détails du produit depuis la base de données
-            $sql = "SELECT nom, prix FROM produits WHERE id = $idProduit";
-            $result = $conn->query($sql);
+    if ($idProduit && $quantite) {
+        // Récupérer les détails du produit depuis la base de données
+        $stmt = db()->prepare('SELECT nom, prix FROM produits WHERE id = ?');
+        $stmt->execute([$idProduit]);
+        $row = $stmt->fetch();
 
-            if ($result->num_rows > 0) {
-                // Récupérer les données du produit
-                $row = $result->fetch_assoc();
-                $produit = [
-                    'nom' => $row['nom'],
-                    'prix' => $row['prix'],
-                    'quantite' => $quantite
-                ];
+        if ($row) {
+            $_SESSION['panier'][$idProduit] = [
+                'nom' => $row['nom'],
+                'prix' => $row['prix'],
+                'quantite' => $quantite,
+            ];
 
-                // Ajouter le produit au panier
-                $_SESSION['panier'][$idProduit] = $produit;
-
-                // Rediriger vers la page du panier
-                header("Location: section3.php");
-                exit;
-            } else {
-                // Le produit n'a pas été trouvé
-                echo "Le produit n'a pas été trouvé.";
-            }
+            // Rediriger vers la page du panier
+            header("Location: section3.php");
+            exit;
         }
-
-        ajouterAuPanier($idProduit, $quantite, $conn);
+        echo "Le produit n'a pas été trouvé.";
     } else {
-        // Gérer le cas où les données sont manquantes ou vides
         echo "Veuillez remplir tous les champs du formulaire.";
     }
 }

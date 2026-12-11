@@ -1,31 +1,18 @@
 <?php
-session_start();
-
-// Connexion à la base de données
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "base2";
-
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Vérifier la connexion
-if ($conn->connect_error) {
-    die("La connexion a échoué : " . $conn->connect_error);
-}
+require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/db.php';
+start_session();
 
 // Récupérer l'ID du produit depuis l'URL
 if (isset($_GET['id'])) {
-    $idProduit = intval($_GET['id']);
+    $idProduit = (int) $_GET['id'];
 
     // Requête pour récupérer les informations du produit
-    $sql = "SELECT * FROM produits WHERE id = $idProduit";
-    $result = $conn->query($sql);
+    $stmt = db()->prepare('SELECT * FROM produits WHERE id = ?');
+    $stmt->execute([$idProduit]);
+    $produit = $stmt->fetch();
 
-    if ($result->num_rows > 0) {
-        // Récupérer les données du produit
-        $produit = $result->fetch_assoc();
-    } else {
+    if (!$produit) {
         echo "Produit non trouvé.";
         exit;
     }
@@ -105,6 +92,3 @@ if (isset($_GET['id'])) {
 </body>
 </html>
 
-<?php
-$conn->close();
-?>
