@@ -8,7 +8,7 @@ const MDP_LONGUEUR_MIN = 8;
 $estAdmin = is_admin();
 $table = $estAdmin ? 'administrateurs' : 'utilisateurs'; // liste blanche, jamais une saisie
 $userId = (int) $_SESSION['user_id'];
-$retour = $estAdmin ? 'site/frontend/admin.php' : 'loginpage/mycount.php';
+$retour = $estAdmin ? route('admin') : route('compte');
 $erreurs = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$userId]);
     $hash = $stmt->fetchColumn();
     if ($hash === false) {
-        redirect('loginpage/logout.php'); // compte supprimé entre-temps
+        redirect(route('deconnexion')); // compte supprimé entre-temps
     }
 
     if (!password_verify($actuel, $hash)) {
@@ -50,7 +50,7 @@ $erreur = fn (string $c, string $defaut) => '<div class="invalid-feedback">' . e
 layout_start('Changer de mot de passe', $estAdmin ? ['variante' => 'admin'] : ['actif' => 'compte']);
 ?>
 <nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="<?= e(url($retour)) ?>"><?= $estAdmin ? 'Tableau de bord' : 'Mon compte' ?></a></li>
+    <li class="breadcrumb-item"><a href="<?= e($retour) ?>"><?= $estAdmin ? 'Tableau de bord' : 'Mon compte' ?></a></li>
     <li class="breadcrumb-item active" aria-current="page">Mot de passe</li>
 </ol></nav>
 <?php page_header('Changer de mot de passe'); ?>
@@ -74,7 +74,7 @@ layout_start('Changer de mot de passe', $estAdmin ? ['variante' => 'admin'] : ['
     </div>
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary" data-loading-text="Enregistrement…"><i class="bi bi-key" aria-hidden="true"></i> Changer le mot de passe</button>
-        <a class="btn btn-outline-secondary" href="<?= e(url($retour)) ?>">Annuler</a>
+        <a class="btn btn-outline-secondary" href="<?= e($retour) ?>">Annuler</a>
     </div>
 </form>
 <?php layout_end();

@@ -56,7 +56,7 @@ function produit(int $id): ?array
  */
 function carte_produit(array $p, string $retour): string
 {
-    $fiche = e(url('site/backend/view_product.php?id=' . (int) $p['id']));
+    $fiche = e(route('produit', ['id' => (int) $p['id']]));
     $enStock = (int) $p['stock'] > 0;
     $html = '<div class="col"><article class="card product-card h-100">'
         . '<a href="' . $fiche . '"><img src="' . e(produit_image($p['image_url'])) . '" class="card-img-top" alt="' . e($p['nom']) . '" loading="lazy" width="400" height="300"></a>'
@@ -67,7 +67,7 @@ function carte_produit(array $p, string $retour): string
         . '<div class="d-flex align-items-center justify-content-between gap-2 mt-2">'
         . '<span class="price">' . e(prix($p['prix'])) . '</span>';
     if ($enStock) {
-        $html .= '<form action="' . e(url('site/backend/panier.php')) . '" method="post">'
+        $html .= '<form action="' . e(route('panier.action')) . '" method="post">'
             . csrf_field()
             . '<input type="hidden" name="action" value="ajouter">'
             . '<input type="hidden" name="id_produit" value="' . (int) $p['id'] . '">'

@@ -18,7 +18,9 @@ nouvelle ou modifiée reste sûre, cohérente et facile à maintenir.
 
 | Dossier | Rôle |
 |---|---|
-| `includes/bootstrap.php` | Constantes, configuration, `url()`, `redirect()` |
+| `index.php`, `config/routes.php` | Point d'entrée unique et table des routes |
+| `includes/router.php` | `route()` (adresse d'une route), recherche de la route d'une requête |
+| `includes/bootstrap.php` | Constantes, configuration, `url()` (fichiers de `asset/`), `redirect()` |
 | `includes/db.php` | `db()` : connexion PDO unique |
 | `includes/security.php` | Session, `e()`, CSRF, `require_login()` / `require_admin()` / `require_post()`, `log_error()` |
 | `includes/flash.php` | Messages flash : `flash()`, `redirect_with()` |
@@ -27,6 +29,15 @@ nouvelle ou modifiée reste sûre, cohérente et facile à maintenir.
 | `includes/catalogue.php`, `panier.php`, `commandes.php` | Logique métier réutilisable |
 | `asset/css/app.css`, `asset/js/app.js` | La seule feuille de style et le seul script du site |
 | `database/migrations/` | Schéma de la base, une migration par évolution |
+
+## Ajouter une page
+
+1. Écrire le script (voir le squelette ci-dessous), par exemple `site/backend/promotions.php`.
+2. Déclarer sa route dans `config/routes.php` :
+   `'admin.promotions' => ['GET|POST', '/admin/promotions', 'site/backend/promotions.php'],`
+   Un paramètre de chemin s'écrit `{id}` (entier) et arrive dans `$_GET['id']`.
+3. Faire tous les liens et redirections avec `route('admin.promotions')`, jamais avec le
+   nom du fichier.
 
 ## Squelette d'une page
 
@@ -39,7 +50,7 @@ require_admin();                       // ou require_login(), ou rien pour une p
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     // … valider, enregistrer avec db()->prepare(…)->execute([…]) …
-    redirect_with('site/backend/ma_page.php', 'success', 'Enregistré.');   // PRG
+    redirect_with(route('admin.ma_page'), 'success', 'Enregistré.');   // PRG
 }
 
 $lignes = db()->query('SELECT …')->fetchAll();
@@ -66,8 +77,9 @@ Variantes du gabarit : `site` (boutique, par défaut), `admin` (barre latérale)
 - **Accès** : `require_admin()` sur toute page ou action d'administration,
   `require_login()` sur les pages de compte. Une action qui modifie des données se fait
   en POST (`require_post()`), jamais via un lien.
-- **Redirections** : toujours vers un chemin interne (`redirect()`, `chemin_retour()`
-  pour une adresse fournie par l'utilisateur).
+- **Liens et redirections** : toujours `route('nom', [...])` ; `url()` ne sert qu'aux
+  fichiers de `asset/`. Une adresse de retour fournie par l'utilisateur passe par
+  `chemin_retour()` (adresses internes uniquement).
 - **Fichiers envoyés** : vérifier le type réel (`finfo`), la taille, et renommer
   (voir `edit_admin_product.php`).
 - **Erreurs** : `log_error($e)` ; jamais de `$e->getMessage()` affiché à l'utilisateur.

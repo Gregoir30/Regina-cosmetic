@@ -14,15 +14,15 @@ $donnees = [
 
 if ($donnees['name'] === '' || $donnees['message'] === '' || !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
     $_SESSION['contact_ancien'] = $donnees; // conserve la saisie
-    redirect_with('site/frontend/section5.php', 'danger', 'Merci de renseigner votre nom, une adresse email valide et votre message.');
+    redirect_with(route('contact'), 'danger', 'Merci de renseigner votre nom, une adresse email valide et votre message.');
 }
 
 try {
     db()->prepare('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)')
         ->execute([$donnees['name'], $donnees['email'], $donnees['message']]);
-    redirect_with('site/frontend/section5.php', 'success', 'Votre message a bien été envoyé. Nous vous répondrons rapidement.');
+    redirect_with(route('contact'), 'success', 'Votre message a bien été envoyé. Nous vous répondrons rapidement.');
 } catch (PDOException $e) {
     log_error($e);
     $_SESSION['contact_ancien'] = $donnees;
-    redirect_with('site/frontend/section5.php', 'danger', "Le message n'a pas pu être envoyé. Veuillez réessayer.");
+    redirect_with(route('contact'), 'danger', "Le message n'a pas pu être envoyé. Veuillez réessayer.");
 }

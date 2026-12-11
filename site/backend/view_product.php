@@ -8,7 +8,7 @@ if (!$produit) {
     http_response_code(404);
     layout_start('Produit introuvable', ['actif' => 'catalogue']);
     echo etat_vide('bi-search', "Ce produit n'existe pas ou n'est plus disponible.",
-        '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Retour au catalogue</a>');
+        '<a class="btn btn-primary" href="' . e(route('catalogue')) . '">Retour au catalogue</a>');
     layout_end();
     exit;
 }
@@ -18,9 +18,9 @@ layout_start($produit['nom'], ['actif' => 'catalogue', 'description' => (string)
 ?>
 <nav aria-label="Fil d'Ariane" class="mb-4">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="<?= e(url('site/frontend/section2.php')) ?>">Catalogue</a></li>
+        <li class="breadcrumb-item"><a href="<?= e(route('catalogue')) ?>">Catalogue</a></li>
         <?php if ($produit['categorie']): ?>
-            <li class="breadcrumb-item"><a href="<?= e(url('site/frontend/section2.php?categorie=' . (int) $produit['categorie_id'])) ?>"><?= e($produit['categorie']) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= e(route('catalogue', ['categorie' => (int) $produit['categorie_id']])) ?>"><?= e($produit['categorie']) ?></a></li>
         <?php endif; ?>
         <li class="breadcrumb-item active" aria-current="page"><?= e($produit['nom']) ?></li>
     </ol>
@@ -35,11 +35,11 @@ layout_start($produit['nom'], ['actif' => 'catalogue', 'description' => (string)
         <p class="mb-4"><?= nl2br(e($produit['description'])) ?></p>
         <?php if ($stock > 0): ?>
             <p class="text-success small"><i class="bi bi-check-circle" aria-hidden="true"></i> En stock<?= $stock < 10 ? ' : plus que ' . $stock . ' disponible' . ($stock > 1 ? 's' : '') : '' ?></p>
-            <form action="<?= e(url('site/backend/panier.php')) ?>" method="post" class="d-flex gap-2 align-items-end" style="max-width:320px">
+            <form action="<?= e(route('panier.action')) ?>" method="post" class="d-flex gap-2 align-items-end" style="max-width:320px">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="ajouter">
                 <input type="hidden" name="id_produit" value="<?= (int) $produit['id'] ?>">
-                <input type="hidden" name="retour" value="site/backend/view_product.php?id=<?= (int) $produit['id'] ?>">
+                <input type="hidden" name="retour" value="<?= e(route('produit', ['id' => (int) $produit['id']])) ?>">
                 <div>
                     <label for="quantite" class="form-label small">Quantité</label>
                     <input type="number" id="quantite" name="quantite" value="1" min="1" max="<?= min($stock, 99) ?>" class="form-control" style="width:6rem">

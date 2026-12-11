@@ -18,9 +18,11 @@ Site e-commerce de vente de produits cosmétiques, de soins et d'accessoires de 
 3. Créer la base : `php database/migrate.php` (voir ci-dessous).
 4. Créer un compte administrateur (voir ci-dessous).
 5. Lancer le site :
-   - WAMP : http://localhost/Regina-cosmetic/
-   - ou serveur intégré : `php -S localhost:8000` à la racine du projet, puis
-     http://localhost:8000/
+   - WAMP : http://localhost/Regina-cosmetic/ (le module Apache `rewrite_module` doit être
+     activé : icône WAMP > Apache > Modules ; le fichier `.htaccess` fait le reste)
+   - ou serveur intégré, à la racine du projet : `php -S localhost:8000 index.php`, puis
+     http://localhost:8000/ (sans `index.php` à la fin de la commande, les routes ne
+     fonctionnent pas)
 
 Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
 (ou `'debug' => true` dans `config.local.php`). Ne jamais l'activer en production.
@@ -38,12 +40,31 @@ Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
 Les informations de la boutique (nom, devise, adresse, téléphone, email, lien WhatsApp)
 se règlent dans `config/config.php`, clé `boutique`, ou dans `config.local.php`.
 
+## Routes
+
+Toutes les requêtes passent par `index.php` (contrôleur frontal), qui choisit le script à
+exécuter d'après la table `config/routes.php`. Les adresses sont lisibles et
+indépendantes des fichiers :
+
+| Adresse | Page |
+|---|---|
+| `/`, `/catalogue`, `/produit/5`, `/recherche`, `/panier`, `/contact` | Boutique |
+| `/connexion`, `/inscription`, `/compte`, `/compte/mot-de-passe` | Compte |
+| `/admin`, `/admin/produits`, `/admin/commandes`, `/admin/clients`, `/admin/posts`, `/admin/messages` | Administration |
+
+- Les liens se construisent avec le nom de la route : `route('produit', ['id' => 5])`.
+- Les anciennes adresses en `.php` sont redirigées (301) vers les nouvelles.
+- Les dossiers internes (`includes/`, `config/`, `database/`…) ne sont pas accessibles
+  depuis le navigateur ; seuls les fichiers de `asset/` sont servis tels quels.
+- Une adresse inconnue affiche une page 404, une mauvaise méthode HTTP renvoie 405.
+
 ## Structure
 
 ```
-config/             configuration (config.local.php non versionné)
+index.php           point d'entrée unique (routage) ; .htaccess pour Apache
+config/             configuration (config.local.php non versionné) et table des routes
 database/           migrations SQL et script migrate.php
-includes/           code partagé : gabarit (layout), db(), sécurité, flash, catalogue, panier, commandes
+includes/           code partagé : routeur, gabarit (layout), db(), sécurité, flash, catalogue, panier, commandes
 loginpage/          connexion, inscription, compte, gestion des clients (admin)
 site/frontend/      pages publiques (accueil, catalogue, panier, contact), tableau de bord et posts admin
 site/backend/       fiche produit, traitements (panier, commande, contact) et pages d'administration

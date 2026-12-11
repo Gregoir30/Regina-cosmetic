@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $stmt = db()->prepare('DELETE FROM messages WHERE id = ?');
     $stmt->execute([(int) ($_POST['id'] ?? 0)]);
-    redirect_with('site/backend/v_messages.php', 'success', 'Message supprimé.');
+    redirect_with(route('admin.messages'), 'success', 'Message supprimé.');
 }
 
 $messages = db()->query('SELECT id, name, email, message, date_created FROM messages ORDER BY date_created DESC, id DESC')->fetchAll();
@@ -27,7 +27,7 @@ page_header('Messages de contact', count($messages) . ' message' . (count($messa
                 <div class="d-flex align-items-start gap-2">
                     <span class="small text-body-secondary"><?= e(date_fr($m['date_created'])) ?></span>
                     <a class="btn btn-sm btn-outline-primary" href="mailto:<?= e($m['email']) ?>?subject=<?= rawurlencode('Re: votre message à ' . boutique('nom')) ?>" aria-label="Répondre à <?= e($m['name']) ?>" title="Répondre"><i class="bi bi-reply" aria-hidden="true"></i></a>
-                    <?= bouton_supprimer('site/backend/v_messages.php', (int) $m['id'], 'Supprimer ce message ?', 'Supprimer le message') ?>
+                    <?= bouton_supprimer(route('admin.messages'), (int) $m['id'], 'Supprimer ce message ?', 'Supprimer le message') ?>
                 </div>
             </div>
             <p class="mb-0"><?= nl2br(e($m['message'])) ?></p>

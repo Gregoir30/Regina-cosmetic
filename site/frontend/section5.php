@@ -13,7 +13,7 @@ page_header('Contactez-nous', 'Une question sur un produit ou une commande ? Nou
 ?>
 <div class="row g-5">
     <div class="col-lg-7">
-        <form action="<?= e(url('site/backend/messages.php')) ?>" method="post" class="card card-body needs-validation" novalidate>
+        <form action="<?= e(route('contact.envoyer')) ?>" method="post" class="card card-body needs-validation" novalidate>
             <?= csrf_field() ?>
             <div class="mb-3">
                 <label for="name" class="form-label">Nom</label>

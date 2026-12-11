@@ -8,5 +8,5 @@ csrf_check();
 
 $stmt = db()->prepare('DELETE FROM poste WHERE id = ?');
 $stmt->execute([(int) ($_POST['id'] ?? 0)]);
-redirect_with('site/frontend/post.php', $stmt->rowCount() ? 'success' : 'warning',
+redirect_with(route('admin.posts'), $stmt->rowCount() ? 'success' : 'warning',
     $stmt->rowCount() ? 'Post supprimé.' : 'Ce post a déjà été supprimé.');

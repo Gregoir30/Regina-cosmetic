@@ -9,7 +9,7 @@ $stmt = db()->prepare('SELECT id, nom, prenom, email, date_inscription FROM util
 $stmt->execute([$id]);
 $u = $stmt->fetch();
 if (!$u) {
-    redirect_with('loginpage/view.php', 'danger', 'Client introuvable.');
+    redirect_with(route('admin.clients'), 'danger', 'Client introuvable.');
 }
 $commandes = commandes_utilisateur($id);
 $nom = $u['prenom'] . ' ' . $u['nom'];
@@ -17,12 +17,12 @@ $nom = $u['prenom'] . ' ' . $u['nom'];
 layout_start($nom, ['variante' => 'admin', 'actif' => 'clients']);
 ?>
 <nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/view.php')) ?>">Clients</a></li>
+    <li class="breadcrumb-item"><a href="<?= e(route('admin.clients')) ?>">Clients</a></li>
     <li class="breadcrumb-item active" aria-current="page"><?= e($nom) ?></li>
 </ol></nav>
 <?php page_header($nom, 'Client depuis le ' . date_fr($u['date_inscription'], false),
-    '<a class="btn btn-outline-primary" href="' . e(url('loginpage/edit.php?id=' . $id)) . '"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>'
-    . bouton_supprimer('loginpage/delete.php', $id, 'Supprimer le compte de ' . $nom . ' ?', 'Supprimer', false)); ?>
+    '<a class="btn btn-outline-primary" href="' . e(route('admin.clients.modifier', ['id' => $id])) . '"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>'
+    . bouton_supprimer(route('admin.clients.supprimer'), $id, 'Supprimer le compte de ' . $nom . ' ?', 'Supprimer', false)); ?>
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card card-body">

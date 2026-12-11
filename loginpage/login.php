@@ -12,7 +12,7 @@ $email = '';
 
 // Déjà connecté : inutile d'afficher le formulaire
 if (is_logged_in() && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect(is_admin() ? 'site/frontend/admin.php' : 'site/frontend/index.php');
+    redirect(is_admin() ? route('admin') : route('accueil'));
 }
 
 // Vérifier si le formulaire a été soumis
@@ -56,8 +56,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 redirect($retour);
             }
             redirect($_SESSION['user_type'] === 'administrateur'
-                ? 'site/frontend/admin.php'
-                : 'site/frontend/index.php');
+                ? route('admin')
+                : route('accueil'));
         }
         $error_message = "Email ou Mot de passe incorrect.";
     } catch (PDOException $e) {
@@ -88,5 +88,5 @@ layout_start('Connexion', ['variante' => 'auth']);
     <button type="submit" class="btn btn-primary w-100" data-loading-text="Connexion…">Se connecter</button>
 </form>
 <p class="text-center small mt-4 mb-0">Pas encore de compte ?
-    <a href="<?= e(url('loginpage/register.php' . ($retour !== '' ? '?retour=' . rawurlencode($retour) : ''))) ?>">Créer un compte</a></p>
+    <a href="<?= e(route('inscription', ['retour' => $retour])) ?>">Créer un compte</a></p>
 <?php layout_end();

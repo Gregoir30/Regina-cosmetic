@@ -19,20 +19,20 @@ $dernieres = db()->query("SELECT c.id, c.date_commande, c.montant_total, c.statu
 $stockBas = db()->query('SELECT id, nom, stock FROM produits WHERE stock < 10 ORDER BY stock, nom LIMIT 5')->fetchAll();
 
 $tuiles = [
-    ['bi-cash-coin', 'Chiffre d\'affaires', prix($stats['chiffre']), 'site/backend/v_commande.php', 'hors commandes annulées'],
-    ['bi-receipt', 'Commandes', (string) $stats['commandes'], 'site/backend/v_commande.php?statut=' . rawurlencode('en attente'), $stats['en_attente'] . ' en attente'],
-    ['bi-people', 'Clients', (string) $stats['clients'], 'loginpage/view.php', 'comptes inscrits'],
-    ['bi-box-seam', 'Produits', (string) $stats['produits'], 'site/backend/products.php', $stats['stock_bas'] . ' en stock bas'],
+    ['bi-cash-coin', 'Chiffre d\'affaires', prix($stats['chiffre']), route('admin.commandes'), 'hors commandes annulées'],
+    ['bi-receipt', 'Commandes', (string) $stats['commandes'], route('admin.commandes', ['statut' => 'en attente']), $stats['en_attente'] . ' en attente'],
+    ['bi-people', 'Clients', (string) $stats['clients'], route('admin.clients'), 'comptes inscrits'],
+    ['bi-box-seam', 'Produits', (string) $stats['produits'], route('admin.produits'), $stats['stock_bas'] . ' en stock bas'],
 ];
 
 layout_start('Tableau de bord', ['variante' => 'admin', 'actif' => 'dashboard']);
 page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voici l\'activité de la boutique.',
-    '<a class="btn btn-primary" href="' . e(url('site/backend/edit_admin_product.php')) . '"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau produit</a>');
+    '<a class="btn btn-primary" href="' . e(route('admin.produits.nouveau')) . '"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nouveau produit</a>');
 ?>
 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
     <?php foreach ($tuiles as [$icone, $libelle, $valeur, $lien, $detail]): ?>
         <div class="col">
-            <a class="card stat-card shadow-sm h-100 text-reset text-decoration-none" href="<?= e(url($lien)) ?>">
+            <a class="card stat-card shadow-sm h-100 text-reset text-decoration-none" href="<?= e($lien) ?>">
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="stat-icon"><i class="bi <?= $icone ?>" aria-hidden="true"></i></span>
                     <div>
@@ -51,7 +51,7 @@ page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voi
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <h2 id="titre-dernieres" class="h5 mb-0">Dernières commandes</h2>
-                    <a href="<?= e(url('site/backend/v_commande.php')) ?>" class="small">Toutes les commandes</a>
+                    <a href="<?= e(route('admin.commandes')) ?>" class="small">Toutes les commandes</a>
                 </div>
                 <?php if ($dernieres): ?>
                     <div class="table-responsive"><table class="table align-middle mb-0">
@@ -76,7 +76,7 @@ page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voi
                     <ul class="list-group list-group-flush">
                         <?php foreach ($stockBas as $p): ?>
                             <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                <a href="<?= e(url('site/backend/edit_admin_product.php?id=' . (int) $p['id'])) ?>"><?= e($p['nom']) ?></a>
+                                <a href="<?= e(route('admin.produits.modifier', ['id' => (int) $p['id']])) ?>"><?= e($p['nom']) ?></a>
                                 <span class="badge <?= (int) $p['stock'] === 0 ? 'text-bg-danger' : 'text-bg-warning' ?>"><?= (int) $p['stock'] ?></span>
                             </li>
                         <?php endforeach; ?>
@@ -92,7 +92,7 @@ page_header('Tableau de bord', 'Bonjour ' . ($_SESSION['prenom'] ?? '') . ', voi
                     <h2 id="titre-messages" class="h5 mb-1">Messages</h2>
                     <p class="mb-0 small text-body-secondary"><?= (int) $stats['messages'] ?> message(s) de contact</p>
                 </div>
-                <a class="btn btn-outline-primary btn-sm" href="<?= e(url('site/backend/v_messages.php')) ?>">Consulter</a>
+                <a class="btn btn-outline-primary btn-sm" href="<?= e(route('admin.messages')) ?>">Consulter</a>
             </div>
         </section>
     </div>

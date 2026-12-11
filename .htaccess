@@ -1,0 +1,24 @@
+# Apache (WAMP) : toutes les requêtes passent par index.php (voir config/routes.php),
+# sauf les fichiers statiques de asset/. Nécessite le module mod_rewrite.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Fichiers statiques existants : servis directement
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^asset/ - [L]
+
+    # Le contrôleur frontal lui-même
+    RewriteRule ^index\.php$ - [L]
+
+    # Tout le reste (pages, anciennes adresses .php, dossiers internes) : index.php
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Sans mod_rewrite, refuse au moins les fichiers sensibles
+<IfModule !mod_rewrite.c>
+    <FilesMatch "\.(sql|md|json|lock|example|log)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

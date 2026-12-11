@@ -13,7 +13,7 @@ $choisis = array_values(array_unique(array_filter(array_map('intval', (array) ($
 
 $retourErreur = function (string $message) use ($titre, $contenu, $tous, $choisis): void {
     $_SESSION['poste_ancien'] = ['title' => $titre, 'content' => $contenu, 'tous' => $tous, 'destinataires' => $choisis];
-    redirect_with('site/frontend/post.php', 'danger', $message);
+    redirect_with(route('admin.posts'), 'danger', $message);
 };
 
 if ($titre === '' || $contenu === '') {
@@ -44,7 +44,7 @@ try {
     }
     $pdo->commit();
     $n = count($ids);
-    redirect_with('site/frontend/post.php', 'success', $n > 1 ? "Post envoyé à $n clients." : 'Post envoyé.');
+    redirect_with(route('admin.posts'), 'success', $n > 1 ? "Post envoyé à $n clients." : 'Post envoyé.');
 } catch (PDOException $e) {
     $pdo->rollBack();
     log_error($e);
