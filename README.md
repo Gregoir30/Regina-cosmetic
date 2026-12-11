@@ -2,28 +2,59 @@
 Site e-commerce de vente de produits cosmétiques, de soins et d'accessoires de beauté
 (PHP 8 sans framework, MySQL / MariaDB).
 
-## Prérequis
+## Démarrage rapide
 
-- PHP 8.1 ou plus, avec l'extension `pdo_mysql`
-- MySQL 8 ou MariaDB 10.5 ou plus (par exemple via WAMP)
+Prérequis : PHP 8.1 ou plus (extensions `pdo_mysql`, `fileinfo`, `mbstring`),
+MySQL 8 ou MariaDB 10.5 démarré (par exemple avec WAMP), et
+[Composer](https://getcomposer.org/).
 
-## Installation
+```bash
+git clone https://github.com/Gregoir30/Regina-cosmetic.git
+cd Regina-cosmetic
+composer setup     # configuration MySQL, création de la base, compte administrateur
+composer start     # lance le site sur http://localhost:8000
+```
 
-1. Cloner le dépôt dans le dossier web (WAMP : `C:\wamp64\www\Regina-cosmetic`)
-   ou n'importe où si vous utilisez le serveur intégré de PHP.
-2. Configurer la connexion si les valeurs par défaut (`localhost`, `root` sans mot de passe,
-   base `regina`) ne conviennent pas :
-   copier `config/config.local.php.example` en `config/config.local.php` et l'adapter,
-   ou définir les variables d'environnement `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
-3. Créer la base : `php database/migrate.php` (voir ci-dessous).
-4. Créer un compte administrateur (voir ci-dessous).
-5. Lancer le site :
-   - WAMP : http://localhost/Regina-cosmetic/ (le module Apache `rewrite_module` doit être
-     activé : icône WAMP > Apache > Modules ; le fichier `.htaccess` fait le reste)
-   - ou serveur intégré, à la racine du projet : `php -S localhost:8000 index.php`, puis
-     http://localhost:8000/ (sans `index.php` à la fin de la commande, les routes ne
-     fonctionnent pas)
+`composer setup` pose quelques questions : appuyez sur Entrée pour garder les valeurs
+proposées, adaptées à WAMP (`root` sans mot de passe, base `regina`). Il peut être
+relancé sans risque : ce qui est déjà fait est sauté.
+Si vous laissez le mot de passe de l'administrateur vide, il en génère un et l'affiche
+une seule fois.
 
+Sans Composer, les mêmes scripts se lancent avec PHP : `php bin/installer.php` puis
+`php bin/serveur.php`.
+
+### Commandes
+
+| Commande | Rôle |
+|---|---|
+| `composer setup` | Installe ou met à jour : configuration, base, migrations, premier administrateur (`-- --defaut` : sans question) |
+| `composer start` | Lance le site sur http://localhost:8000 (`composer start -- 8080` pour un autre port), Ctrl+C pour arrêter |
+| `composer admin` | Crée un compte administrateur supplémentaire |
+| `composer migrate` | Applique les migrations en attente (`composer migrate -- --status` : état) |
+| `composer check` | Vérifie la syntaxe de tous les fichiers PHP |
+
+### Avec WAMP (Apache)
+
+Placez le projet dans `C:\wamp64\www\Regina-cosmetic`, activez le module
+`rewrite_module` (icône WAMP > Apache > Modules), lancez `composer setup`, puis ouvrez
+http://localhost/Regina-cosmetic/. Le `.htaccess` racine envoie tout vers `public/`.
+Avec un hôte virtuel, faites pointer sa racine sur le dossier `public/`.
+
+### Configuration
+
+`composer setup` enregistre l'accès MySQL dans `config/config.local.php` (non versionné ;
+modèle : `config/config.local.php.example`). Les variables d'environnement `DB_HOST`,
+`DB_NAME`, `DB_USER` et `DB_PASS` ont priorité sur ce fichier, par exemple pour tester
+sur une autre base :
+
+```bash
+DB_NAME=regina_test composer start          # bash
+$env:DB_NAME='regina_test'; composer start  # PowerShell
+```
+
+Les informations de la boutique (nom, devise, adresse, téléphone, email, lien WhatsApp)
+se règlent dans `config/config.php`, clé `boutique`, ou dans `config.local.php`.
 Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
 (ou `'debug' => true` dans `config.local.php`). Ne jamais l'activer en production.
 
@@ -34,16 +65,37 @@ Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
   formulaire de contact.
 - **Espace client** : inscription, connexion, changement de mot de passe, historique des
   commandes et messages de la boutique.
-- **Administration** (`site/frontend/admin.php`) : tableau de bord, produits (avec envoi
-  d'images), commandes et statuts, clients, posts aux clients, messages de contact.
+- **Administration** (`/admin`) : tableau de bord, produits (avec envoi d'images),
+  commandes et statuts, clients, posts aux clients, messages de contact.
 
-Les informations de la boutique (nom, devise, adresse, téléphone, email, lien WhatsApp)
-se règlent dans `config/config.php`, clé `boutique`, ou dans `config.local.php`.
+## Structure
+
+```
+public/              seul dossier servi par le serveur web
+  index.php          point d'entrée unique (routage)
+  .htaccess          réécriture Apache vers index.php
+  asset/             css, js, images ; img/produits/ = images envoyées (non versionnées)
+app/
+  lib/               code partagé : routeur, gabarit (layout), db(), sécurité, flash,
+                     catalogue, panier, commandes
+  pages/boutique/    accueil, catalogue, produit, recherche, panier, commande, contact
+  pages/compte/      connexion, inscription, déconnexion, compte, mot de passe
+  pages/admin/       tableau de bord, produits, commandes, clients, posts, messages
+config/              configuration et table des routes (routes.php)
+database/            migrations et script migrate.php
+bin/                 scripts en ligne de commande (installation, serveur, administrateur)
+.htaccess            WAMP en sous-dossier : redirige tout vers public/
+```
+
+Seul `public/` est accessible depuis le navigateur : le code (`app/`), la configuration
+et les migrations ne peuvent pas être appelés directement.
+L'interface repose sur Bootstrap 5.3 et Bootstrap Icons (CDN avec contrôle d'intégrité),
+chargés une seule fois par le gabarit commun `app/lib/layout.php`.
 
 ## Routes
 
-Toutes les requêtes passent par `index.php` (contrôleur frontal), qui choisit le script à
-exécuter d'après la table `config/routes.php`. Les adresses sont lisibles et
+Toutes les requêtes passent par `public/index.php` (contrôleur frontal), qui choisit la
+page à exécuter d'après la table `config/routes.php`. Les adresses sont lisibles et
 indépendantes des fichiers :
 
 | Adresse | Page |
@@ -54,30 +106,24 @@ indépendantes des fichiers :
 
 - Les liens se construisent avec le nom de la route : `route('produit', ['id' => 5])`.
 - Les anciennes adresses en `.php` sont redirigées (301) vers les nouvelles.
-- Les dossiers internes (`includes/`, `config/`, `database/`…) ne sont pas accessibles
-  depuis le navigateur ; seuls les fichiers de `asset/` sont servis tels quels.
 - Une adresse inconnue affiche une page 404, une mauvaise méthode HTTP renvoie 405.
 
-## Structure
+## Règles de sécurité du code
 
-```
-index.php           point d'entrée unique (routage) ; .htaccess pour Apache
-config/             configuration (config.local.php non versionné) et table des routes
-database/           migrations SQL et script migrate.php
-includes/           code partagé : routeur, gabarit (layout), db(), sécurité, flash, catalogue, panier, commandes
-loginpage/          connexion, inscription, compte, gestion des clients (admin)
-site/frontend/      pages publiques (accueil, catalogue, panier, contact), tableau de bord et posts admin
-site/backend/       fiche produit, traitements (panier, commande, contact) et pages d'administration
-asset/css, asset/js feuille de style et script uniques du site
-asset/img/          logo, image par défaut ; produits/ = images envoyées (non versionnées)
-```
+- Accès à la base uniquement via `db()` et des requêtes préparées.
+- Toute donnée affichée passe par `e()`.
+- Tout formulaire POST contient `<?= csrf_field() ?>` et son traitement appelle `csrf_check()`.
+- Pages d'administration : `require_admin()` ; pages de compte : `require_login()`.
+- Les actions qui modifient des données se font en POST (`require_post()`).
+- Les erreurs techniques sont journalisées (`log_error()`), jamais affichées hors debug.
 
-L'interface repose sur Bootstrap 5.3 et Bootstrap Icons (CDN avec contrôle d'intégrité),
-chargés une seule fois par le gabarit commun `includes/layout.php`.
+Le détail des conventions (ajout d'une page, UI/UX, accessibilité, commits) est dans
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Base de données
 
-Le schéma est géré par des migrations SQL versionnées dans `database/migrations/` :
+Le schéma est géré par des migrations versionnées dans `database/migrations/`,
+appliquées par `composer setup` ou `composer migrate` :
 
 | Fichier | Contenu |
 |---|---|
@@ -85,38 +131,23 @@ Le schéma est géré par des migrations SQL versionnées dans `database/migrati
 | `002_seed_catalogue.sql` | Rôles, catégories et catalogue de produits |
 | `003_import_base2.php` | Reprise des données de l'ancienne base `base2`, si elle existe (voir ci-dessous) |
 
-### Créer / mettre à jour la base
-
-Avec MySQL démarré (WAMP), depuis la racine du projet :
-
-```bash
-php database/migrate.php            # crée la base si besoin et applique les migrations en attente
-php database/migrate.php --status   # affiche l'état des migrations
-```
-
-La connexion utilise `config/config.php` (par défaut `root` sans mot de passe sur la
-base `regina`) ; surcharger avec les variables `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`
-ou un fichier `config/config.local.php`.
-
 Pour faire évoluer le schéma, **ajouter** un nouveau fichier numéroté
-(ex. `004_ajout_colonne_x.sql`, ou `.php` pour un traitement impossible en SQL) : une migration déjà appliquée n'est jamais rejouée
-et ne doit pas être modifiée.
+(ex. `004_ajout_colonne_x.sql`, ou `.php` pour un traitement impossible en SQL) : une
+migration déjà appliquée n'est jamais rejouée et ne doit pas être modifiée.
 
 ### Reprendre les données de l'ancien site (base2)
 
 L'ancienne base `base2` (tables MyISAM, sans contraintes) n'est pas compatible avec le
-nouveau schéma : elle n'est jamais modifiée. Les données sont copiées dans une nouvelle
-base (`regina` par défaut) par la migration `003_import_base2.php` :
+nouveau schéma : elle n'est jamais modifiée. Si elle se trouve sur le même serveur MySQL,
+ses données sont copiées dans la nouvelle base (`regina` par défaut) lors de
+`composer setup`, par la migration `003_import_base2.php`. Sauvegardez-la d'abord :
 
 ```bash
-# Sauvegarder d'abord l'ancienne base
 mysqldump -uroot base2 > sauvegarde_base2.sql
-
-# Créer la nouvelle base et y importer base2 (source modifiable avec IMPORT_SOURCE_DB)
-php database/migrate.php
 ```
 
-Sous PowerShell, pour une autre source : `$env:IMPORT_SOURCE_DB='ancienne_base'; php database/migrate.php`.
+Pour une source portant un autre nom : `IMPORT_SOURCE_DB=ancienne_base composer setup`
+(PowerShell : `$env:IMPORT_SOURCE_DB='ancienne_base'; composer setup`).
 
 L'import :
 - conserve les identifiants (produits, comptes, commandes, posts…) et remplace le
@@ -129,20 +160,5 @@ L'import :
 - affiche un compte rendu (nombre de lignes, points à vérifier).
 
 Sans base `base2` sur le serveur, la migration n'importe rien (nouvelle installation).
-Si `config.local.php` pointe encore vers `base2`, `migrate.php` s'arrête sans rien modifier
+Si la configuration pointe encore vers `base2`, `migrate.php` s'arrête sans rien modifier
 et indique la commande à utiliser.
-
-### Créer un administrateur
-
-Aucun compte n'est fourni. Générer un hash de mot de passe :
-
-```bash
-php -r "echo password_hash('VOTRE_MOT_DE_PASSE', PASSWORD_DEFAULT), PHP_EOL;"
-```
-
-puis, avec le hash obtenu :
-
-```sql
-INSERT INTO administrateurs (nom, prenom, email, mot_de_passe)
-VALUES ('Admin', 'Regina', 'admin@example.com', '<hash>');
-```

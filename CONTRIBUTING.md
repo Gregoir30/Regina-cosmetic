@@ -9,32 +9,39 @@ nouvelle ou modifiée reste sûre, cohérente et facile à maintenir.
 - Des commits courts et ciblés, messages au format
   [Conventional Commits](https://www.conventionalcommits.org/fr/) en français :
   `feat(ui): …`, `fix(sql): …`, `refactor: …`, `docs: …`, `chore: …`.
-- Avant chaque commit : `php -l` sur les fichiers modifiés et un passage dans le
-  navigateur (en client, en administrateur et sans être connecté si la page est concernée).
+- Avant chaque commit : `composer check` (syntaxe de tous les fichiers PHP) et un passage
+  dans le navigateur avec `composer start` (en client, en administrateur et sans être
+  connecté si la page est concernée). Pour ne pas toucher à vos données, testez sur une
+  autre base : `DB_NAME=regina_test composer setup -- --defaut` puis
+  `DB_NAME=regina_test composer start`.
 - Ne jamais committer de secrets ni de données personnelles : `config/config.local.php`,
-  dumps de base, exports clients, images envoyées (`asset/img/produits/`) sont ignorés.
+  dumps de base, exports clients, images envoyées (`public/asset/img/produits/`) sont ignorés.
 
 ## Organisation
 
 | Dossier | Rôle |
 |---|---|
-| `index.php`, `config/routes.php` | Point d'entrée unique et table des routes |
-| `includes/router.php` | `route()` (adresse d'une route), recherche de la route d'une requête |
-| `includes/bootstrap.php` | Constantes, configuration, `url()` (fichiers de `asset/`), `redirect()` |
-| `includes/db.php` | `db()` : connexion PDO unique |
-| `includes/security.php` | Session, `e()`, CSRF, `require_login()` / `require_admin()` / `require_post()`, `log_error()` |
-| `includes/flash.php` | Messages flash : `flash()`, `redirect_with()` |
-| `includes/view.php` | Affichage : `prix()`, `date_fr()`, `produit_image()`, `statut_commande()`, `boutique()` |
-| `includes/layout.php` | Gabarit : `layout_start()` / `layout_end()`, `page_header()`, `etat_vide()`, `bouton_supprimer()` |
-| `includes/catalogue.php`, `panier.php`, `commandes.php` | Logique métier réutilisable |
-| `asset/css/app.css`, `asset/js/app.js` | La seule feuille de style et le seul script du site |
+| `public/` | Seul dossier servi par le serveur web : `index.php` (point d'entrée unique), `asset/` |
+| `config/routes.php` | Table des routes : nom, méthodes HTTP, adresse, page |
+| `app/pages/{boutique,compte,admin}/` | Une page par fichier, exécutée par le routeur |
+| `app/lib/router.php` | `route()` (adresse d'une route), recherche de la route d'une requête |
+| `app/lib/bootstrap.php` | Constantes `APP_ROOT` / `PUBLIC_ROOT`, configuration, `url()` (fichiers de `public/`), `redirect()` |
+| `app/lib/db.php` | `db()` : connexion PDO unique |
+| `app/lib/security.php` | Session, `e()`, CSRF, `require_login()` / `require_admin()` / `require_post()`, `log_error()` |
+| `app/lib/flash.php` | Messages flash : `flash()`, `redirect_with()` |
+| `app/lib/view.php` | Affichage : `prix()`, `date_fr()`, `produit_image()`, `statut_commande()`, `boutique()` |
+| `app/lib/layout.php` | Gabarit : `layout_start()` / `layout_end()`, `page_header()`, `etat_vide()`, `bouton_supprimer()` |
+| `app/lib/catalogue.php`, `panier.php`, `commandes.php` | Logique métier réutilisable |
+| `public/asset/css/app.css`, `public/asset/js/app.js` | La seule feuille de style et le seul script du site |
+| `bin/` | Scripts en ligne de commande lancés par Composer (`setup`, `start`, `admin`, `check`) |
 | `database/migrations/` | Schéma de la base, une migration par évolution |
 
 ## Ajouter une page
 
-1. Écrire le script (voir le squelette ci-dessous), par exemple `site/backend/promotions.php`.
+1. Écrire la page (voir le squelette ci-dessous) dans le dossier de son domaine, par
+   exemple `app/pages/admin/promotions.php`.
 2. Déclarer sa route dans `config/routes.php` :
-   `'admin.promotions' => ['GET|POST', '/admin/promotions', 'site/backend/promotions.php'],`
+   `'admin.promotions' => ['GET|POST', '/admin/promotions', 'app/pages/admin/promotions.php'],`
    Un paramètre de chemin s'écrit `{id}` (entier) et arrive dans `$_GET['id']`.
 3. Faire tous les liens et redirections avec `route('admin.promotions')`, jamais avec le
    nom du fichier.
@@ -44,7 +51,7 @@ nouvelle ou modifiée reste sûre, cohérente et facile à maintenir.
 ```php
 <?php
 // Administration : description courte de la page
-require_once __DIR__ . '/../../includes/layout.php';
+require_once __DIR__ . '/../../lib/layout.php';
 require_admin();                       // ou require_login(), ou rien pour une page publique
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
