@@ -1,0 +1,19 @@
+# IDE
+.idea/
+.vscode/
+
+# Dépendances Composer
+vendor/
+
+# Archives
+*.rar
+*.zip
+
+# Configuration locale / secrets
+.env
+config/config.local.php
+
+# Divers
+*.log
+Thumbs.db
+.DS_Store
