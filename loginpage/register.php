@@ -2,7 +2,11 @@
 // Inscription d'un client
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/layout.php';
+require_once __DIR__ . '/../includes/panier.php';
 start_session();
+
+$retour = chemin_retour($_POST['retour'] ?? $_GET['retour'] ?? null, 'site/frontend/index.php');
 
 $errors = [];
 $old = ['nom' => '', 'prenom' => '', 'email' => ''];
@@ -55,52 +59,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['role_id'] = $role_id;
         $_SESSION['user_type'] = 'utilisateur';
 
-        redirect('site/frontend/index.php');
+        redirect_with($retour, 'success', 'Bienvenue ' . $old['prenom'] . ' ! Votre compte est créé.');
     }
 }
-?>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <title>Inscription</title>
-</head>
-<body>
-    <div class="container mt-5">
-        <h2>Inscription</h2>
-        <?php if ($errors): ?>
-            <div class="alert alert-danger" role="alert">
-                <?php foreach ($errors as $error): ?>
-                    <div><?= e($error) ?></div>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-        <form method="post" action="">
-            <?= csrf_field() ?>
-            <div class="mb-3">
-                <label for="nom" class="form-label">Nom :</label>
-                <input type="text" id="nom" name="nom" class="form-control" value="<?= e($old['nom']) ?>" required>
-            </div>
-            <div class="mb-3">
-                <label for="prenom" class="form-label">Prénom :</label>
-                <input type="text" id="prenom" name="prenom" class="form-control" value="<?= e($old['prenom']) ?>" required>
-            </div>
-            <div class="mb-3">
-                <label for="email" class="form-label">Adresse Email :</label>
-                <input type="email" id="email" name="email" class="form-control" value="<?= e($old['email']) ?>" required>
-            </div>
-            <div class="mb-3">
-                <label for="mot_de_passe" class="form-label">Mot de passe :</label>
-                <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" minlength="8" autocomplete="new-password" required>
-            </div>
-            <button type="submit" name="register" class="btn btn-primary">S'inscrire</button>
-        </form>
-        <button type="button" class="btn btn-secondary mt-3" onclick="window.location.href='login.php'">Se connecter</button>
+layout_start('Inscription', ['variante' => 'auth']);
+?>
+<h1 class="h3 text-center mb-4">Créer un compte</h1>
+<?php if ($errors): ?>
+    <div class="alert alert-danger" role="alert">
+        <?php foreach ($errors as $error): ?>
+            <div><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> <?= e($error) ?></div>
+        <?php endforeach; ?>
     </div>
-</body>
-</html>
+<?php endif; ?>
+<form method="post" action="" class="needs-validation" novalidate>
+    <?= csrf_field() ?>
+    <input type="hidden" name="retour" value="<?= e($retour) ?>">
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label for="prenom" class="form-label">Prénom</label>
+            <input type="text" id="prenom" name="prenom" class="form-control" required maxlength="100" autocomplete="given-name" value="<?= e($old['prenom']) ?>">
+            <div class="invalid-feedback">Indiquez votre prénom.</div>
+        </div>
+        <div class="col-sm-6">
+            <label for="nom" class="form-label">Nom</label>
+            <input type="text" id="nom" name="nom" class="form-control" required maxlength="100" autocomplete="family-name" value="<?= e($old['nom']) ?>">
+            <div class="invalid-feedback">Indiquez votre nom.</div>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="email" class="form-label">Adresse email</label>
+        <input type="email" id="email" name="email" class="form-control" required maxlength="255" autocomplete="email" value="<?= e($old['email']) ?>">
+        <div class="invalid-feedback">Indiquez une adresse email valide.</div>
+    </div>
+    <div class="mb-4">
+        <label for="mot_de_passe" class="form-label">Mot de passe</label>
+        <input type="password" id="mot_de_passe" name="mot_de_passe" class="form-control" required minlength="8" autocomplete="new-password" aria-describedby="aide-mdp">
+        <div id="aide-mdp" class="form-text">8 caractères minimum.</div>
+        <div class="invalid-feedback">Le mot de passe doit contenir au moins 8 caractères.</div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100" data-loading-text="Création…">Créer mon compte</button>
+</form>
+<p class="text-center small mt-4 mb-0">Déjà inscrit(e) ? <a href="<?= e(url('loginpage/login.php')) ?>">Se connecter</a></p>
+<?php layout_end();

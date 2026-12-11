@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/commandes.php';
+require_once __DIR__ . '/../includes/layout.php';
 // Page réservée aux utilisateurs connectés
 require_login();
 
@@ -30,190 +31,92 @@ if (!$estAdmin) {
     $stmt->execute([$userId]);
     $posts = $stmt->fetchAll();
 }
+$commandeRecente = (int) ($_GET['commande'] ?? 0);
+
+layout_start('Mon compte', ['actif' => 'compte']);
+page_header('Bonjour ' . $utilisateur['prenom'], 'Membre depuis le ' . date_fr($utilisateur['date_inscription'], false),
+    '<a class="btn btn-outline-secondary" href="' . e(url('loginpage/logout.php')) . '"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</a>');
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon compte</title>
-    <!-- Inclure votre fichier CSS externe pour les styles -->
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f8f9fa;
-            margin: 0;
-            padding: 0;
-        }
-
-        .container {
-            max-width: 600px;
-            margin: 50px auto;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .user-info {
-            list-style: none;
-            padding: 0;
-        }
-
-        .user-info li {
-            margin-bottom: 10px;
-            padding: 10px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .user-info li:last-child {
-            border-bottom: none;
-        }
-
-        .user-info strong {
-            display: inline-block;
-            width: 150px;
-        }
-
-        .avatar {
-            display: block;
-            margin: 0 auto 20px;
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            overflow: hidden;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .logout-button {
-            display: block;
-            width: 100%;
-            padding: 10px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            text-align: center;
-        }
-
-        .logout-button:hover {
-            background-color: #0056b3;
-        }
-
-        .order-history {
-            margin-top: 20px;
-        }
-
-        .order-history h2 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .order-history ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .order-history li {
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            margin-bottom: 10px;
-        }
-
-        .order-history li:last-child {
-            margin-bottom: 0;
-        }
-
-        .order-info {
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .order-info span {
-            display: block;
-        }
-    </style>
-</head>
-
-
-<body>
-<button class="btn-retour" onclick="window.history.back();"> Retour</button>
-
-    <div class="container">
-        <h1>Mon compte</h1>
-        <!-- Afficher l'avatar de l'utilisateur -->
-        <div class="avatar">
-            <img src="../img.jpg" alt="Avatar">
-        </div>
-        <!-- Afficher les informations de l'utilisateur -->
-        <ul class="user-info">
-            <li><strong>Nom :</strong> <?= e($utilisateur['nom']) ?></li>
-            <li><strong>Prénom :</strong> <?= e($utilisateur['prenom']) ?></li>
-            <li><strong>Adresse Email :</strong> <?= e($utilisateur['email']) ?></li>
-            <!-- Ajouter d'autres informations si nécessaire -->
-        </ul>
-        <!-- Bouton de déconnexion -->
-        <form action="logout.php" method="post">
-            <?= csrf_field() ?>
-            <button type="submit" class="logout-button">Se déconnecter</button>
-        </form>
-        <!-- Afficher l'historique des commandes -->
-        <div class="order-history">
-            <h2>Historique des commandes</h2>
-            
-            <ul>
-                <?php if ($commandes): ?>
-                    <?php foreach ($commandes as $commande): ?>
-                        <li>
-                            <div class="order-info">
-                                <span><strong>Numéro de commande :</strong> <?= e($commande['id']) ?></span>
-                                <span><strong>Date :</strong> <?= e($commande['date_commande']) ?></span>
-                                <span><strong>Statut :</strong> <?= e($commande['statut']) ?></span>
-                                <span><strong>Total :</strong> <?= e($commande['montant_total']) ?> FCFA</span>
-                            </div>
-                            <div class="order-details">
-                                <strong>Détails :</strong> <?= e($commande['details'] ?? '') ?>
-                            </div>
-                        </li>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <li>Aucune commande trouvée.</li>
-                <?php endif; ?>
-            </ul>
+<?php if ($commandeRecente): ?>
+    <div class="card border-success mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h2 class="h5 mb-1"><i class="bi bi-bag-check text-success" aria-hidden="true"></i> Commande n° <?= $commandeRecente ?> enregistrée</h2>
+                <p class="mb-0 small">Envoyez-nous votre numéro de commande sur WhatsApp pour convenir de la livraison et du paiement.</p>
+            </div>
+            <a class="btn btn-success" href="<?= e(boutique('whatsapp')) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Finaliser sur WhatsApp</a>
         </div>
     </div>
-    <details>
-        <summary>Mes postes</summary>
-        <div class="posts">
-            <?php if ($posts): ?>
-                <?php foreach ($posts as $post): ?>
-                    <div class="post">
-                        <h2><?= e($post['titre']) ?></h2>
-                        <p class="date">Posté le <?= e($post['date_poste']) ?></p>
-                        <p class="sender">De <?= e($post['expediteur'] ?? 'Administrateur') ?></p>
-                        <p><?= nl2br(e($post['contenu'])) ?></p>
-                    </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <p>Aucun post trouvé.</p>
-            <?php endif; ?>
-        </div>
-    </details>
-</body>
-</html>
+<?php endif; ?>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="card h-100" aria-labelledby="titre-infos">
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-person-circle display-4 text-primary" aria-hidden="true"></i>
+                </div>
+                <h2 id="titre-infos" class="h5">Mes informations</h2>
+                <dl class="mb-0">
+                    <dt class="small text-body-secondary">Nom</dt><dd><?= e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?></dd>
+                    <dt class="small text-body-secondary">Email</dt><dd class="text-break"><?= e($utilisateur['email']) ?></dd>
+                    <dt class="small text-body-secondary">Type de compte</dt><dd class="mb-0"><?= $estAdmin ? 'Administrateur' : 'Client' ?></dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        <?php if ($estAdmin): ?>
+            <section class="card">
+                <div class="card-body">
+                    <h2 class="h5">Administration</h2>
+                    <p>Les commandes et les clients se gèrent depuis le tableau de bord.</p>
+                    <a class="btn btn-primary" href="<?= e(url('site/frontend/admin.php')) ?>">Ouvrir le tableau de bord</a>
+                </div>
+            </section>
+        <?php else: ?>
+            <section class="card mb-4" aria-labelledby="titre-commandes">
+                <div class="card-body">
+                    <h2 id="titre-commandes" class="h5">Mes commandes</h2>
+                    <?php if ($commandes): ?>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead><tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
+                                <tbody>
+                                <?php foreach ($commandes as $c): ?>
+                                    <tr<?= (int) $c['id'] === $commandeRecente ? ' class="table-success"' : '' ?>>
+                                        <td><?= (int) $c['id'] ?></td>
+                                        <td class="text-nowrap"><?= e(date_fr($c['date_commande'])) ?></td>
+                                        <td class="small"><?= e($c['details'] ?? '') ?></td>
+                                        <td><?= statut_commande($c['statut']) ?></td>
+                                        <td class="text-end text-nowrap fw-semibold"><?= e(prix($c['montant_total'])) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <?= etat_vide('bi-receipt', "Vous n'avez pas encore passé de commande.", '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Découvrir le catalogue</a>') ?>
+                    <?php endif; ?>
+                </div>
+            </section>
+            <section class="card" aria-labelledby="titre-posts">
+                <div class="card-body">
+                    <h2 id="titre-posts" class="h5">Mes messages de la boutique</h2>
+                    <?php if ($posts): ?>
+                        <?php foreach ($posts as $post): ?>
+                            <article class="border-top pt-3 mt-3">
+                                <h3 class="h6 mb-1"><?= e($post['titre']) ?></h3>
+                                <p class="small text-body-secondary mb-2">De <?= e($post['expediteur'] ?? 'la boutique') ?>, le <?= e(date_fr($post['date_poste'])) ?></p>
+                                <p class="mb-0"><?= nl2br(e($post['contenu'])) ?></p>
+                            </article>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="text-body-secondary mb-0">Aucun message pour le moment.</p>
+                    <?php endif; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+    </div>
+</div>
+<?php layout_end();
