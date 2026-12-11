@@ -1,0 +1,28 @@
+<?php
+// Administration : suppression d'un produit (POST + CSRF)
+require_once __DIR__ . '/../../lib/flash.php';
+require_once __DIR__ . '/../../lib/db.php';
+require_admin();
+require_post();
+csrf_check();
+
+$id = (int) ($_POST['id'] ?? 0);
+$stmt = db()->prepare('SELECT nom, image_url FROM produits WHERE id = ?');
+$stmt->execute([$id]);
+$produit = $stmt->fetch();
+if (!$produit) {
+    redirect_with(route('admin.produits'), 'warning', 'Ce produit a déjà été supprimé.');
+}
+
+try {
+    db()->prepare('DELETE FROM produits WHERE id = ?')->execute([$id]);
+    // Supprime l'image du produit (les lignes de commande gardent quantité et prix payé)
+    $image = PUBLIC_ROOT . '/asset/img/produits/' . basename((string) $produit['image_url']);
+    if ($produit['image_url'] && is_file($image)) {
+        @unlink($image);
+    }
+    redirect_with(route('admin.produits'), 'success', '« ' . $produit['nom'] . ' » a été supprimé.');
+} catch (PDOException $e) {
+    log_error($e);
+    redirect_with(route('admin.produits'), 'danger', "Le produit n'a pas pu être supprimé.");
+}

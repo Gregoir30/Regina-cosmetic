@@ -24,7 +24,7 @@ if (PHP_SAPI !== 'cli') {
     exit("Ce script s'exécute en ligne de commande uniquement.\n");
 }
 
-require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../app/lib/bootstrap.php';
 
 $c = app_config()['db'];
 $statusOnly = in_array('--status', $argv, true);
