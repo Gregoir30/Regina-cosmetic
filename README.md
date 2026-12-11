@@ -25,26 +25,34 @@ Site e-commerce de vente de produits cosmétiques, de soins et d'accessoires de 
 Pour voir le détail des erreurs pendant le développement : `APP_DEBUG=1`
 (ou `'debug' => true` dans `config.local.php`). Ne jamais l'activer en production.
 
+## Fonctionnalités
+
+- **Boutique** : accueil, catalogue filtrable par catégorie, fiche produit, recherche,
+  panier (prix relus en base, stock respecté), commande finalisée sur WhatsApp,
+  formulaire de contact.
+- **Espace client** : inscription, connexion, historique des commandes et messages de
+  la boutique.
+- **Administration** (`site/frontend/admin.php`) : tableau de bord, produits (avec envoi
+  d'images), commandes et statuts, clients, posts aux clients, messages de contact.
+
+Les informations de la boutique (nom, devise, adresse, téléphone, email, lien WhatsApp)
+se règlent dans `config/config.php`, clé `boutique`, ou dans `config.local.php`.
+
 ## Structure
 
 ```
 config/             configuration (config.local.php non versionné)
 database/           migrations SQL et script migrate.php
-includes/           code partagé : bootstrap (url, redirect), db(), sécurité, commandes
-loginpage/          connexion, inscription, compte, gestion des utilisateurs (admin)
-site/frontend/      pages publiques (accueil, catalogue, panier, contact) et tableau de bord admin
-site/backend/       traitements et pages d'administration (produits, commandes, posts)
-asset/              images
+includes/           code partagé : gabarit (layout), db(), sécurité, flash, catalogue, panier, commandes
+loginpage/          connexion, inscription, compte, gestion des clients (admin)
+site/frontend/      pages publiques (accueil, catalogue, panier, contact), tableau de bord et posts admin
+site/backend/       fiche produit, traitements (panier, commande, contact) et pages d'administration
+asset/css, asset/js feuille de style et script uniques du site
+asset/img/          logo, image par défaut ; produits/ = images envoyées (non versionnées)
 ```
 
-## Règles de sécurité du code
-
-- Accès à la base uniquement via `db()` et des requêtes préparées.
-- Toute donnée affichée passe par `e()`.
-- Tout formulaire POST contient `<?= csrf_field() ?>` et son traitement appelle `csrf_check()`.
-- Pages d'administration : `require_admin()` ; pages de compte : `require_login()`.
-- Les actions qui modifient des données se font en POST (`require_post()`).
-- Les erreurs techniques sont journalisées (`log_error()`), jamais affichées hors debug.
+L'interface repose sur Bootstrap 5.3 et Bootstrap Icons (CDN avec contrôle d'intégrité),
+chargés une seule fois par le gabarit commun `includes/layout.php`.
 
 ## Base de données
 
