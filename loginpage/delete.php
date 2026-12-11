@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../includes/security.php';
+require_admin();
 if (isset($_GET['id']) && !empty($_GET['id'])) {
     $id_utilisateur = $_GET['id'];
 

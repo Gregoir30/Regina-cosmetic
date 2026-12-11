@@ -1,11 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/security.php';
 
-// Vérifier si l'utilisateur est connecté en tant qu'administrateur
-if (!isset($_SESSION['email'])) {
-    header("Location: ../../loginpage/admin_login.php");
-    exit;
-}
+// Page réservée aux administrateurs (un client connecté reçoit un refus 403)
+require_admin();
 
 // Inclure le fichier de connexion à la base de données
 include_once '../../loginpage/db_connect.php';

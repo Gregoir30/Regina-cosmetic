@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 // Configurations de la base de données
 $host = 'localhost';
 $dbname = 'base2';

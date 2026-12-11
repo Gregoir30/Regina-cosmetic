@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../includes/security.php';
+require_admin();
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

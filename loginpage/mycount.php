@@ -1,13 +1,8 @@
 <?php
+require_once __DIR__ . '/../includes/security.php';
+// Page réservée aux utilisateurs connectés
+require_login();
 require "db_connect.php";
-// Démarrer la session pour récupérer les informations de l'utilisateur connecté
-session_start();
-
-// Vérifier si l'utilisateur est connecté
-if (!isset($_SESSION['email'])) {
-    header("Location: login.php"); // Rediriger vers la page de connexion si l'utilisateur n'est pas connecté
-    exit();
-}
 
 // Récupérer l'adresse email de l'utilisateur connecté depuis la session
 $email = $_SESSION['email'];

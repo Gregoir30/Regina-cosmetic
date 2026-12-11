@@ -1,6 +1,6 @@
 <?php
-// Assurez-vous que session_start() est appelé avant tout autre contenu
-session_start();
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 
 // Vérifier si le formulaire d'ajout de produit a été soumis
 if (isset($_POST['ajouter_produit'])) {

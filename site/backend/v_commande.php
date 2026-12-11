@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 // Connexion à la base de données
 $servername = "localhost"; // Nom du serveur MySQL
 $username = "root"; // Nom d'utilisateur MySQL

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 // Vérifie si l'ID du produit à supprimer est présent dans l'URL et est numérique
 if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     $id_produit = $_GET['id'];

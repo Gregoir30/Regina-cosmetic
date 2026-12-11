@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (isset($_POST['id']) && is_numeric($_POST['id'])) {
         try {

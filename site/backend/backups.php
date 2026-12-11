@@ -1,5 +1,6 @@
 <?php
-session_start(); // Démarrer la session si elle n'est pas déjà démarrée
+require_once __DIR__ . '/../../includes/security.php';
+require_admin();
 
 // Vérifier si l'adresse e-mail du destinataire est disponible dans la session
 if (isset($_SESSION['dest_email'])) {
