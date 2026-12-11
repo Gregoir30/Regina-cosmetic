@@ -1,5 +1,5 @@
 <?php
-// Changement du mot de passe du compte connectÃ© (client ou administrateur)
+// Changement du mot de passe du compte connecté (client ou administrateur)
 require_once __DIR__ . '/../includes/layout.php';
 require_login();
 
@@ -21,16 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$userId]);
     $hash = $stmt->fetchColumn();
     if ($hash === false) {
-        redirect('loginpage/logout.php'); // compte supprimÃ© entre-temps
+        redirect('loginpage/logout.php'); // compte supprimé entre-temps
     }
 
     if (!password_verify($actuel, $hash)) {
         $erreurs['actuel'] = 'Le mot de passe actuel est incorrect.';
     }
     if (mb_strlen($nouveau) < MDP_LONGUEUR_MIN) {
-        $erreurs['nouveau'] = 'Le nouveau mot de passe doit contenir au moins ' . MDP_LONGUEUR_MIN . ' caractÃ¨res.';
+        $erreurs['nouveau'] = 'Le nouveau mot de passe doit contenir au moins ' . MDP_LONGUEUR_MIN . ' caractères.';
     } elseif ($nouveau === $actuel) {
-        $erreurs['nouveau'] = "Le nouveau mot de passe doit Ãªtre diffÃ©rent de l'actuel.";
+        $erreurs['nouveau'] = "Le nouveau mot de passe doit être différent de l'actuel.";
     }
     if ($confirmation !== $nouveau) {
         $erreurs['confirmation'] = 'La confirmation ne correspond pas au nouveau mot de passe.';
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare("UPDATE $table SET mot_de_passe = ? WHERE id = ?")
             ->execute([password_hash($nouveau, PASSWORD_DEFAULT), $userId]);
         session_regenerate_id(true);
-        redirect_with($retour, 'success', 'Votre mot de passe a Ã©tÃ© modifiÃ©.');
+        redirect_with($retour, 'success', 'Votre mot de passe a été modifié.');
     }
 }
 
@@ -64,8 +64,8 @@ layout_start('Changer de mot de passe', $estAdmin ? ['variante' => 'admin'] : ['
     <div class="mb-3">
         <label for="nouveau" class="form-label">Nouveau mot de passe</label>
         <input type="password" id="nouveau" name="nouveau" class="form-control<?= $invalide('nouveau') ?>" required minlength="<?= MDP_LONGUEUR_MIN ?>" autocomplete="new-password" aria-describedby="aide-nouveau">
-        <div id="aide-nouveau" class="form-text"><?= MDP_LONGUEUR_MIN ?> caractÃ¨res minimum. Une phrase de plusieurs mots est facile Ã  retenir et difficile Ã  deviner.</div>
-        <?= $erreur('nouveau', 'Au moins ' . MDP_LONGUEUR_MIN . ' caractÃ¨res.') ?>
+        <div id="aide-nouveau" class="form-text"><?= MDP_LONGUEUR_MIN ?> caractères minimum. Une phrase de plusieurs mots est facile à retenir et difficile à deviner.</div>
+        <?= $erreur('nouveau', 'Au moins ' . MDP_LONGUEUR_MIN . ' caractères.') ?>
     </div>
     <div class="mb-4">
         <label for="confirmation" class="form-label">Confirmer le nouveau mot de passe</label>
@@ -73,7 +73,7 @@ layout_start('Changer de mot de passe', $estAdmin ? ['variante' => 'admin'] : ['
         <?= $erreur('confirmation', 'Confirmez le nouveau mot de passe.') ?>
     </div>
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary" data-loading-text="Enregistrementâ€¦"><i class="bi bi-key" aria-hidden="true"></i> Changer le mot de passe</button>
+        <button type="submit" class="btn btn-primary" data-loading-text="Enregistrement…"><i class="bi bi-key" aria-hidden="true"></i> Changer le mot de passe</button>
         <a class="btn btn-outline-secondary" href="<?= e(url($retour)) ?>">Annuler</a>
     </div>
 </form>

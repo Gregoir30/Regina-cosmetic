@@ -26,11 +26,11 @@ layout_start($nom, ['variante' => 'admin', 'actif' => 'clients']);
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card card-body">
-            <h2 class="h5">CoordonnÃ©es</h2>
+            <h2 class="h5">Coordonnées</h2>
             <dl class="mb-0">
                 <dt class="small text-body-secondary">Email</dt><dd class="text-break"><a href="mailto:<?= e($u['email']) ?>"><?= e($u['email']) ?></a></dd>
                 <dt class="small text-body-secondary">Commandes</dt><dd><?= count($commandes) ?></dd>
-                <dt class="small text-body-secondary">Total dÃ©pensÃ©</dt><dd class="mb-0"><?= e(prix(array_sum(array_column($commandes, 'montant_total')))) ?></dd>
+                <dt class="small text-body-secondary">Total dépensé</dt><dd class="mb-0"><?= e(prix(array_sum(array_column($commandes, 'montant_total')))) ?></dd>
             </dl>
         </div>
     </div>
@@ -39,7 +39,7 @@ layout_start($nom, ['variante' => 'admin', 'actif' => 'clients']);
             <h2 class="h5">Commandes</h2>
             <?php if ($commandes): ?>
                 <div class="table-responsive"><table class="table align-middle mb-0">
-                    <thead><tr><th scope="col">NÂ°</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
+                    <thead><tr><th scope="col">N°</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Statut</th><th scope="col" class="text-end">Total</th></tr></thead>
                     <tbody>
                     <?php foreach ($commandes as $c): ?>
                         <tr><td><?= (int) $c['id'] ?></td><td class="text-nowrap"><?= e(date_fr($c['date_commande'])) ?></td><td class="small"><?= e($c['details'] ?? '') ?></td><td><?= statut_commande($c['statut']) ?></td><td class="text-end text-nowrap"><?= e(prix($c['montant_total'])) ?></td></tr>

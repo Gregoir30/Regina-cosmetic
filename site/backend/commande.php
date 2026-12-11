@@ -17,8 +17,8 @@ try {
     $id = creer_commande((int) $_SESSION['user_id'], $_SESSION['panier']);
     unset($_SESSION['panier']);
     redirect_with('loginpage/mycount.php?commande=' . $id, 'success',
-        "Merci ! Votre commande nÂ° $id est enregistrÃ©e. Finalisez la livraison sur WhatsApp.");
+        "Merci ! Votre commande n° $id est enregistrée. Finalisez la livraison sur WhatsApp.");
 } catch (Throwable $e) {
     log_error($e);
-    redirect_with('site/frontend/section3.php', 'danger', "La commande n'a pas pu Ãªtre enregistrÃ©e. Veuillez rÃ©essayer.");
+    redirect_with('site/frontend/section3.php', 'danger', "La commande n'a pas pu être enregistrée. Veuillez réessayer.");
 }
