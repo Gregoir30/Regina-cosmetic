@@ -22,6 +22,16 @@ $config = [
     ],
     // En mode debug, les erreurs techniques sont affichées (jamais en production).
     'debug' => filter_var($env('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN),
+
+    // Informations de la boutique (affichées dans le pied de page, le contact...)
+    'boutique' => [
+        'nom'       => 'Regina Cosmétics',
+        'devise'    => '€',
+        'adresse'   => '123, Rue du Cosmétique, Lomé, Togo',
+        'telephone' => '+228 90 41 61 17',
+        'email'     => 'contact@vente-produits-cosmetiques.tg',
+        'whatsapp'  => 'https://wa.me/message/KSKZCGZPXVSPN1',
+    ],
 ];
 
 $local = __DIR__ . '/config.local.php';

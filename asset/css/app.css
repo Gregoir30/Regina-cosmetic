@@ -1,0 +1,147 @@
+/* =============================================================================
+   Regina Cosmétics : feuille de style unique (complète Bootstrap 5.3)
+   Palette issue du logo : or, rose poudré, brun profond.
+   ========================================================================== */
+
+:root {
+    --regina-or: #8a6a2f;          /* boutons, liens : contraste AA sur blanc */
+    --regina-or-fonce: #6f5524;
+    --regina-or-clair: #b08d57;
+    --regina-rose: #f6ece8;
+    --regina-rose-fonce: #ead6cf;
+    --regina-creme: #fdf9f7;
+    --regina-brun: #3b2f2a;
+
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-color: var(--regina-brun);
+    --bs-body-bg: var(--regina-creme);
+    --bs-primary: var(--regina-or);
+    --bs-primary-rgb: 138, 106, 47;
+    --bs-link-color: var(--regina-or);
+    --bs-link-color-rgb: 138, 106, 47;
+    --bs-link-hover-color: var(--regina-or-fonce);
+    --bs-link-hover-color-rgb: 111, 85, 36;
+    --bs-border-radius: .6rem;
+    --bs-focus-ring-color: rgba(138, 106, 47, .35);
+}
+
+/* --- Typographie ------------------------------------------------------- */
+h1, h2, h3, .h1, .h2, .h3, .brand-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 700;
+    letter-spacing: .01em;
+}
+.brand-name { color: var(--regina-brun); font-size: 1.45rem; line-height: 1; }
+
+/* --- Composants Bootstrap aux couleurs de la marque ------------------- */
+.btn-primary {
+    --bs-btn-bg: var(--regina-or);
+    --bs-btn-border-color: var(--regina-or);
+    --bs-btn-hover-bg: var(--regina-or-fonce);
+    --bs-btn-hover-border-color: var(--regina-or-fonce);
+    --bs-btn-active-bg: var(--regina-or-fonce);
+    --bs-btn-active-border-color: var(--regina-or-fonce);
+    --bs-btn-disabled-bg: var(--regina-or-clair);
+    --bs-btn-disabled-border-color: var(--regina-or-clair);
+    --bs-btn-focus-shadow-rgb: 138, 106, 47;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--regina-or);
+    --bs-btn-border-color: var(--regina-or);
+    --bs-btn-hover-bg: var(--regina-or);
+    --bs-btn-hover-border-color: var(--regina-or);
+    --bs-btn-active-bg: var(--regina-or-fonce);
+    --bs-btn-active-border-color: var(--regina-or-fonce);
+    --bs-btn-focus-shadow-rgb: 138, 106, 47;
+}
+.text-bg-primary, .bg-primary { background-color: var(--regina-or) !important; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--regina-or-clair);
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.form-check-input:checked { background-color: var(--regina-or); border-color: var(--regina-or); }
+.card { border-color: var(--regina-rose-fonce); }
+
+/* Focus clavier toujours visible */
+:focus-visible { outline: 3px solid var(--regina-or-clair); outline-offset: 2px; }
+
+.skip-link {
+    position: absolute; left: 1rem; top: 1rem; z-index: 2000;
+    padding: .5rem 1rem; background: #fff; border-radius: var(--bs-border-radius);
+}
+
+/* --- Site public -------------------------------------------------------- */
+.site-main { padding-block: 2rem; min-height: 60vh; }
+.site-header .nav-link.active { color: var(--regina-or); font-weight: 600; }
+
+.hero {
+    background: radial-gradient(circle at 80% 20%, #fff 0, var(--regina-rose) 45%, var(--regina-rose-fonce) 100%);
+    border-radius: 1.25rem;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+}
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.hero-logo { max-width: 260px; width: 100%; border-radius: 50%; box-shadow: 0 1rem 3rem rgba(59, 47, 42, .15); }
+
+.atout { background: #fff; border: 1px solid var(--regina-rose-fonce); border-radius: 1rem; padding: 1.5rem; height: 100%; }
+.atout i { font-size: 1.75rem; color: var(--regina-or); }
+
+/* Cartes produit */
+.product-card { transition: transform .15s ease, box-shadow .15s ease; }
+.product-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(59, 47, 42, .08); }
+.product-card .card-img-top { aspect-ratio: 4 / 3; object-fit: cover; background: var(--regina-rose); }
+.product-card .card-title { font-size: 1.05rem; font-family: var(--bs-body-font-family); font-weight: 600; }
+.product-card .price, .price { color: var(--regina-or); font-weight: 600; font-size: 1.1rem; }
+
+.category-pills .btn { border-radius: 2rem; }
+
+/* États vides */
+.empty-state { color: #6c5f59; }
+.empty-state i { color: var(--regina-or-clair); }
+
+/* Pied de page */
+.site-footer { background: var(--regina-brun); color: #e9dfda; }
+.site-footer .brand-name { color: #fff; }
+.site-footer a { color: #f1d9a8; text-decoration: none; }
+.site-footer a:hover { color: #fff; text-decoration: underline; }
+.site-footer h2 { color: #fff; letter-spacing: .08em; font-family: var(--bs-body-font-family); }
+.site-footer hr { border-color: rgba(255, 255, 255, .2); }
+
+/* --- Pages d'authentification --------------------------------------- */
+.auth-main {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem;
+    background: radial-gradient(circle at 20% 10%, #fff 0, var(--regina-rose) 50%, var(--regina-rose-fonce) 100%);
+}
+.auth-card { width: 100%; max-width: 440px; border: 0; border-radius: 1.25rem; }
+
+/* --- Administration ----------------------------------------------------- */
+.layout-admin { background: #f7f4f2; }
+.admin-header { background: var(--regina-brun); }
+.admin-header .navbar-brand { font-family: var(--bs-body-font-family); font-weight: 600; font-size: 1rem; }
+.admin-shell { display: flex; min-height: calc(100vh - 56px); }
+.admin-sidebar { width: 240px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--regina-rose-fonce); }
+.admin-sidebar .nav-link { color: var(--regina-brun); padding: .6rem 1.25rem; border-left: 3px solid transparent; }
+.admin-sidebar .nav-link:hover { background: var(--regina-creme); }
+.admin-sidebar .nav-link.active { color: var(--regina-or); font-weight: 600; background: var(--regina-rose); border-left-color: var(--regina-or); }
+.admin-sidebar .nav-link i { width: 1.4rem; display: inline-block; }
+.admin-main { flex: 1; min-width: 0; padding: 2rem clamp(1rem, 3vw, 2.5rem); }
+
+@media (max-width: 767.98px) {
+    .admin-shell { flex-direction: column; }
+    .admin-sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--regina-rose-fonce); }
+}
+
+.stat-card { border: 0; border-radius: 1rem; }
+.stat-card .stat-icon {
+    width: 3rem; height: 3rem; border-radius: .9rem; display: grid; place-items: center;
+    background: var(--regina-rose); color: var(--regina-or); font-size: 1.4rem;
+}
+.stat-card .stat-value { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+
+.table > :not(caption) > * > * { padding: .75rem; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #6c5f59; font-weight: 600; }
+.table-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: .5rem; background: var(--regina-rose); }
+
+/* Respect des préférences de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
