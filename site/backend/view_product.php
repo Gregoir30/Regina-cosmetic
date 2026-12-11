@@ -1,94 +1,54 @@
 <?php
-require_once __DIR__ . '/../../includes/security.php';
-require_once __DIR__ . '/../../includes/db.php';
-start_session();
+// Fiche produit
+require_once __DIR__ . '/../../includes/layout.php';
+require_once __DIR__ . '/../../includes/catalogue.php';
 
-// Récupérer l'ID du produit depuis l'URL
-if (isset($_GET['id'])) {
-    $idProduit = (int) $_GET['id'];
-
-    // Requête pour récupérer les informations du produit
-    $stmt = db()->prepare('SELECT * FROM produits WHERE id = ?');
-    $stmt->execute([$idProduit]);
-    $produit = $stmt->fetch();
-
-    if (!$produit) {
-        echo "Produit non trouvé.";
-        exit;
-    }
-} else {
-    echo "ID de produit manquant dans l'URL.";
+$produit = produit((int) ($_GET['id'] ?? 0));
+if (!$produit) {
+    http_response_code(404);
+    layout_start('Produit introuvable', ['actif' => 'catalogue']);
+    echo etat_vide('bi-search', "Ce produit n'existe pas ou n'est plus disponible.",
+        '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Retour au catalogue</a>');
+    layout_end();
     exit;
 }
+$stock = (int) $produit['stock'];
+
+layout_start($produit['nom'], ['actif' => 'catalogue', 'description' => (string) $produit['description']]);
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../../loginpage/bootstrap.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-    <link rel="shortcut icon" href="regina.jpg" type="image/jpg">
-    <title>Regina - Détails du produit</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f0f0f0;
-            
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            background-color: #fff;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            margin-top: 50px;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-        }
-
-        .product-details {
-            margin-top: 20px;
-        }
-
-        .product-details label {
-            font-weight: bold;
-            display: block;
-            margin-top: 10px;
-        }
-
-        .product-details p {
-            margin-top: 5px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-    <button class="btn-retour" onclick="window.history.back();" style="background-color:red; color:white;margin-right: 10px;">X</button>
-    <h1>Détails du produit</h1>
-
-        <div class="product-details">
-            <label>Nom :</label>
-            <p><?php echo htmlspecialchars($produit['nom']); ?></p>
-
-            <label>Description :</label>
-            <p><?php echo htmlspecialchars($produit['description']); ?></p>
-
-            <label>Prix :</label>
-            <p><?php echo htmlspecialchars($produit['prix']); ?> FCFA</p>
-
-            <label>Quantité en stock :</label>
-            <p><?php echo htmlspecialchars($produit['stock']); ?></p>
-        </div>
+<nav aria-label="Fil d'Ariane" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="<?= e(url('site/frontend/section2.php')) ?>">Catalogue</a></li>
+        <?php if ($produit['categorie']): ?>
+            <li class="breadcrumb-item"><a href="<?= e(url('site/frontend/section2.php?categorie=' . (int) $produit['categorie_id'])) ?>"><?= e($produit['categorie']) ?></a></li>
+        <?php endif; ?>
+        <li class="breadcrumb-item active" aria-current="page"><?= e($produit['nom']) ?></li>
+    </ol>
+</nav>
+<div class="row g-5">
+    <div class="col-md-6">
+        <img src="<?= e(produit_image($produit['image_url'])) ?>" alt="<?= e($produit['nom']) ?>" class="img-fluid rounded-4 w-100" style="aspect-ratio:4/3;object-fit:cover;background:var(--regina-rose)">
     </div>
-</body>
-</html>
-
+    <div class="col-md-6">
+        <h1 class="mb-2"><?= e($produit['nom']) ?></h1>
+        <p class="price fs-3 mb-3"><?= e(prix($produit['prix'])) ?></p>
+        <p class="mb-4"><?= nl2br(e($produit['description'])) ?></p>
+        <?php if ($stock > 0): ?>
+            <p class="text-success small"><i class="bi bi-check-circle" aria-hidden="true"></i> En stock<?= $stock < 10 ? ' : plus que ' . $stock . ' disponible' . ($stock > 1 ? 's' : '') : '' ?></p>
+            <form action="<?= e(url('site/backend/panier.php')) ?>" method="post" class="d-flex gap-2 align-items-end" style="max-width:320px">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="ajouter">
+                <input type="hidden" name="id_produit" value="<?= (int) $produit['id'] ?>">
+                <input type="hidden" name="retour" value="site/backend/view_product.php?id=<?= (int) $produit['id'] ?>">
+                <div>
+                    <label for="quantite" class="form-label small">QuantitÃ©</label>
+                    <input type="number" id="quantite" name="quantite" value="1" min="1" max="<?= min($stock, 99) ?>" class="form-control" style="width:6rem">
+                </div>
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-bag-plus" aria-hidden="true"></i> Ajouter au panier</button>
+            </form>
+        <?php else: ?>
+            <p class="text-body-secondary"><i class="bi bi-x-circle" aria-hidden="true"></i> Ce produit est actuellement en rupture de stock.</p>
+        <?php endif; ?>
+    </div>
+</div>
+<?php layout_end();

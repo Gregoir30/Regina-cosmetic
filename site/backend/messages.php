@@ -1,27 +1,28 @@
 <?php
 // Traitement du formulaire de contact (section5.php)
-require_once __DIR__ . '/../../includes/security.php';
+require_once __DIR__ . '/../../includes/flash.php';
 require_once __DIR__ . '/../../includes/db.php';
 start_session();
 require_post();
 csrf_check();
 
-$name = trim((string) ($_POST["name"] ?? ''));
-$email = trim((string) ($_POST["email"] ?? ''));
-$message = trim((string) ($_POST["message"] ?? ''));
+$donnees = [
+    'name'    => trim((string) ($_POST['name'] ?? '')),
+    'email'   => trim((string) ($_POST['email'] ?? '')),
+    'message' => trim((string) ($_POST['message'] ?? '')),
+];
 
-if ($name === '' || $message === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    header("Location: ../frontend/section5.php?success=false");
-    exit();
+if ($donnees['name'] === '' || $donnees['message'] === '' || !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
+    $_SESSION['contact_ancien'] = $donnees; // conserve la saisie
+    redirect_with('site/frontend/section5.php', 'danger', 'Merci de renseigner votre nom, une adresse email valide et votre message.');
 }
 
 try {
-    $stmt = db()->prepare("INSERT INTO messages (name, email, message) VALUES (?, ?, ?)");
-    $stmt->execute([$name, $email, $message]);
-    // Rediriger vers section5.php avec un paramètre pour indiquer le succès de l'envoi
-    header("Location: ../frontend/section5.php?success=true");
+    db()->prepare('INSERT INTO messages (name, email, message) VALUES (?, ?, ?)')
+        ->execute([$donnees['name'], $donnees['email'], $donnees['message']]);
+    redirect_with('site/frontend/section5.php', 'success', 'Votre message a bien Ã©tÃ© envoyÃ©. Nous vous rÃ©pondrons rapidement.');
 } catch (PDOException $e) {
-    error_log('[Regina] message de contact : ' . $e->getMessage());
-    header("Location: ../frontend/section5.php?success=false");
+    log_error($e);
+    $_SESSION['contact_ancien'] = $donnees;
+    redirect_with('site/frontend/section5.php', 'danger', "Le message n'a pas pu Ãªtre envoyÃ©. Veuillez rÃ©essayer.");
 }
-exit();
