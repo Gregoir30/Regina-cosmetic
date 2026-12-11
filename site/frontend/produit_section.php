@@ -167,8 +167,10 @@
             if ($result->num_rows > 0) {
                 // Organiser les produits par catégorie
                 while ($row = $result->fetch_assoc()) {
-                    echo "if (!products['" . addslashes($row["nom_categorie"]) . "']) { products['" . addslashes($row["nom_categorie"]) . "'] = []; categories.push('" . addslashes($row["nom_categorie"]) . "'); }";
-                    echo "products['" . addslashes($row["nom_categorie"]) . "'].push(" . json_encode($row) . ");";
+                    // json_encode + JSON_HEX_* : aucune donnée ne peut fermer la balise <script>
+                    $cat = json_encode($row["nom_categorie"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                    echo "if (!products[$cat]) { products[$cat] = []; categories.push($cat); }";
+                    echo "products[$cat].push(" . json_encode($row, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");";
                 }
             }
 

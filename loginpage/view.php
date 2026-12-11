@@ -129,16 +129,16 @@ try {
     <tbody>
         <?php foreach ($utilisateurs as $utilisateur): ?>
             <tr>
-                <td><?php echo $utilisateur['id']; ?></td>
-                <td><?php echo $utilisateur['nom']; ?></td>
-                <td><?php echo $utilisateur['prenom']; ?></td>
-                <td><?php echo $utilisateur['email']; ?></td>
-                <td><?php echo $utilisateur['date_inscription']; ?></td>
+                <td><?= e($utilisateur['id']) ?></td>
+                <td><?= e($utilisateur['nom']) ?></td>
+                <td><?= e($utilisateur['prenom']) ?></td>
+                <td><?= e($utilisateur['email']) ?></td>
+                <td><?= e($utilisateur['date_inscription']) ?></td>
                 <td>
-    <a href="../../loginpage/u_view.php?id=<?php echo $utilisateur['id']; ?>" class="view" title="Détails">
+    <a href="../../loginpage/u_view.php?id=<?= e($utilisateur['id']) ?>" class="view" title="Détails">
         <i class="fas fa-eye"></i>
     </a>
-    <a href="../../loginpage/edit.php?id=<?php echo $utilisateur['id']; ?>" class="edit" title="Modifier">
+    <a href="../../loginpage/edit.php?id=<?= e($utilisateur['id']) ?>" class="edit" title="Modifier">
         <i class="fas fa-pencil-alt"></i>
     </a>
     <form action="<?= e(url('loginpage/delete.php')) ?>" method="post" style="display:inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">

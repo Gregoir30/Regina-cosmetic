@@ -173,13 +173,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" || !isset($_POST["search"])) {
                         echo "<div class='card'>";
                         echo "<img src='path/to/image.jpg' alt='Image produit'>";
                         echo "<div class='card-body'>";
-                        echo "<h3 class='card-title'>" . $row["nom"] . "</h3>";
-                        echo "<p class='card-text'>" . $row["description"] . "</p>";
-                        echo "<p class='numéro'>Catégorie : " . $row["categorie_id"] . "</p>";
-                        echo "<p class='price'>Prix : " . $row["prix"] . " €</p>";
+                        echo "<h3 class='card-title'>" . e($row["nom"]) . "</h3>";
+                        echo "<p class='card-text'>" . e($row["description"]) . "</p>";
+                        echo "<p class='numéro'>Catégorie : " . e($row["categorie_id"]) . "</p>";
+                        echo "<p class='price'>Prix : " . e($row["prix"]) . " €</p>";
                         if (isset($_SESSION['user_id'])) {
                             echo '<form action="section3.php" method="post">';
-                            echo '<input type="hidden" name="id_produit" value="' . $row["id_produit"] . '">';
+                            echo '<input type="hidden" name="id_produit" value="' . e($row["id"]) . '">';
                             echo '<input type="hidden" name="quantite" value="1">';
                             echo '<button type="submit" class="buy-button" name="ajouter_panier"><i class="bi bi-cart-fill"></i> Ajouter au panier</button>';
                             echo '</form>';

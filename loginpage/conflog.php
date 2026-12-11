@@ -43,11 +43,11 @@ try {
         <tbody>
             <?php foreach ($utilisateurs as $utilisateur): ?>
                 <tr>
-                    <td><?php echo $utilisateur['id']; ?></td>
-                    <td><?php echo $utilisateur['nom']; ?></td>
-                    <td><?php echo $utilisateur['prenom']; ?></td>
-                    <td><?php echo $utilisateur['email']; ?></td>
-                    <td><?php echo $utilisateur['date_inscription']; ?></td>
+                    <td><?= e($utilisateur['id']) ?></td>
+                    <td><?= e($utilisateur['nom']) ?></td>
+                    <td><?= e($utilisateur['prenom']) ?></td>
+                    <td><?= e($utilisateur['email']) ?></td>
+                    <td><?= e($utilisateur['date_inscription']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

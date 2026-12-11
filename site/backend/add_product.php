@@ -99,7 +99,8 @@ if (isset($_GET['id_produit']) && is_numeric($_GET['id_produit'])) {
             exit();
         } else {
             // En cas d'échec, afficher un message d'erreur
-            echo "Erreur lors de la suppression du produit : " . $stmt->errorInfo()[2];
+            error_log('[Regina] suppression produit : ' . $stmt->errorInfo()[2]);
+            echo "Erreur lors de la suppression du produit.";
         }
     } catch (PDOException $e) {
         // En cas d'erreur lors de la préparation ou de l'exécution de la requête

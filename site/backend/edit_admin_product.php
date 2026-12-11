@@ -198,7 +198,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
 <body>
     <div class="container">
         <?php if ($message): ?>
-            <p><?php echo $success ? "<span style='color:green;'>$message</span>" : "<span style='color:red;'>$message</span>"; ?></p>
+            <p><span style="color:<?= $success ? 'green' : 'red' ?>;"><?= e($message) ?></span></p>
         <?php endif; ?>
 
         <form action="" method="post">

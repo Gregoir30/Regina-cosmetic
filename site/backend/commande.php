@@ -118,13 +118,13 @@ try {
                         <td>
                             <form method="post" style="display:inline;">
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?php echo $key; ?>">
+                                <input type="hidden" name="id" value="<?= e($key) ?>">
                                 <input type="number" name="quantite" value="<?php echo htmlspecialchars($produit['quantite']); ?>" min="0">
                                 <button type="submit" name="modifier_produit">Modifier</button>
                             </form>
                             <form method="post" style="display:inline;">
                                 <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?php echo $key; ?>">
+                                <input type="hidden" name="id" value="<?= e($key) ?>">
                                 <button type="submit" name="supprimer_produit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">Supprimer</button>
                             </form>
                         </td>

@@ -41,7 +41,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     } else {
         // Afficher une alerte en cas d'erreur
-        echo "<script>alert('Une erreur s\'est produite lors de l\'enregistrement du message dans la base de données : " . $stmt->error . "');</script>";
+        error_log('[Regina] message de contact : ' . $stmt->error);
+        echo "<script>alert('Une erreur s\'est produite lors de l\'envoi du message. Veuillez réessayer.');</script>";
     }
 
     // Fermer la déclaration

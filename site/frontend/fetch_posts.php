@@ -81,14 +81,14 @@ try {
             // Vérification si la clé 'nom_utilisateurs' existe et n'est pas nulle
             $nomUtilisateurs = isset($post['nom_utilisateurs']) ? htmlspecialchars($post['nom_utilisateurs']) : 'Utilisateur inconnu';
 
-            echo '<p class="sender">De ' . $nomAdministrateurs . '</p>';
-            echo '<p class="receiver">à ' . $nomUtilisateurs . '</p>';
+            echo '<p class="sender">De ' . e($nomAdministrateurs) . '</p>';
+            echo '<p class="receiver">à ' . e($nomUtilisateurs) . '</p>';
             echo '<p>' . nl2br(htmlspecialchars($post['contenu'])) . '</p>';
             
             // Icônes d'action avec titles
             echo '<div class="actions">';
-            echo '<a href="view_post.php?id=' . $post['id'] . '" class="view" title="Voir le post"><i class="fas fa-eye"></i></a>';
-            echo '<a href="edit_post.php?id=' . $post['id'] . '" class="edit" title="Modifier le post"><i class="fas fa-edit"></i></a>';
+            echo '<a href="view_post.php?id=' . e($post['id']) . '" class="view" title="Voir le post"><i class="fas fa-eye"></i></a>';
+            echo '<a href="edit_post.php?id=' . e($post['id']) . '" class="edit" title="Modifier le post"><i class="fas fa-edit"></i></a>';
             echo '<form action="delete_post.php" method="post" style="display:inline" onsubmit="return confirm(\'Êtes-vous sûr de vouloir supprimer ce post ?\');">'
                 . csrf_field()
                 . '<input type="hidden" name="id" value="' . (int) $post['id'] . '">'

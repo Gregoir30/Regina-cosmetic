@@ -34,11 +34,11 @@ if (mysqli_num_rows($result) > 0) {
     // Parcourir les lignes de résultats
     while ($row = mysqli_fetch_assoc($result)) {
         echo "<tr>";
-        echo "<td>" . $row["id"] . "</td>";
-        echo "<td>" . $row["date_commande"] . "</td>";
-        echo "<td>" . $row["client"] . "</td>";
-        echo "<td>" . $row["produit"] . "</td>";
-        echo "<td>" . $row["quantite"] . "</td>";
+        echo "<td>" . e($row["id"]) . "</td>";
+        echo "<td>" . e($row["date_commande"]) . "</td>";
+        echo "<td>" . e($row["client"]) . "</td>";
+        echo "<td>" . e($row["produit"]) . "</td>";
+        echo "<td>" . e($row["quantite"]) . "</td>";
         echo "</tr>";
     }
 

@@ -163,9 +163,9 @@ try {
         </div>
         <!-- Afficher les informations de l'utilisateur -->
         <ul class="user-info">
-            <li><strong>Nom :</strong> <?php echo $utilisateur['nom']; ?></li>
-            <li><strong>Prénom :</strong> <?php echo $utilisateur['prenom']; ?></li>
-            <li><strong>Adresse Email :</strong> <?php echo $utilisateur['email']; ?></li>
+            <li><strong>Nom :</strong> <?= e($utilisateur['nom']) ?></li>
+            <li><strong>Prénom :</strong> <?= e($utilisateur['prenom']) ?></li>
+            <li><strong>Adresse Email :</strong> <?= e($utilisateur['email']) ?></li>
             <!-- Ajouter d'autres informations si nécessaire -->
         </ul>
         <!-- Bouton de déconnexion -->
@@ -191,11 +191,11 @@ try {
                     while ($commande = $stmt->fetch(PDO::FETCH_ASSOC)) {
                         echo '<li>';
                         echo '<div class="order-info">';
-                        echo '<span><strong>Numéro de commande :</strong> ' . $commande['numero_commande'] . '</span>';
-                        echo '<span><strong>Date :</strong> ' . $commande['date_commande'] . '</span>';
+                        echo '<span><strong>Numéro de commande :</strong> ' . e($commande['numero_commande']) . '</span>';
+                        echo '<span><strong>Date :</strong> ' . e($commande['date_commande']) . '</span>';
                         echo '</div>';
                         echo '<div class="order-details">';
-                        echo '<strong>Détails :</strong> ' . $commande['details'];
+                        echo '<strong>Détails :</strong> ' . e($commande['details']);
                         echo '</div>';
                         echo '</li>';
                     }
@@ -228,8 +228,8 @@ try {
                      $nomAdministrateurs = isset($post['nom_adiministrateurs']) ? htmlspecialchars($post['nom_adiministrateurs']) : 'Administrateur inconnu';
                      $nomUtilisateurs = isset($post['nom_utilisateurs']) ? htmlspecialchars($post['nom_utilisateurs']) : 'Utilisateur inconnu';
  
-                     echo '<p class="sender">De ' . $nomAdministrateurs . '</p>';
-                     echo '<p class="receiver">à ' . $nomUtilisateurs . '</p>';
+                     echo '<p class="sender">De ' . e($nomAdministrateurs) . '</p>';
+                     echo '<p class="receiver">à ' . e($nomUtilisateurs) . '</p>';
                      echo '<p>' . nl2br(htmlspecialchars($post['contenu'])) . '</p>';
                      echo '</div>';
                  }

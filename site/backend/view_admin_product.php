@@ -143,7 +143,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
                 $categorie_nom = 'Erreur lors de la récupération de la catégorie';
             }
             ?>
-            <p><?php echo $categorie_nom; ?></p>
+            <p><?= e($categorie_nom) ?></p>
 
             <label for="stock">Stock:</label>
             <p><?php echo htmlspecialchars($produit['stock']); ?> unités</p>

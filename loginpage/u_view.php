@@ -55,14 +55,14 @@ require_admin();
                 ?>
                 <div class="card">
                     <div class="card-header">
-                        Détails de l'Utilisateur <?php echo $utilisateur['id']; ?>
+                        Détails de l'Utilisateur <?= e($utilisateur['id']) ?>
                         <a href='../site/frontend/admin.php' class='btn-close' aria-label='Fermer'><i class='bi bi-x'></i></a>
                     </div>
                     <div class="card-body">
-                        <p class="card-title">Nom: <?php echo $utilisateur['nom']; ?></p>
-                        <p class="card-text">Prénom: <?php echo $utilisateur['prenom']; ?></p>
-                        <p class="card-text">Email: <?php echo $utilisateur['email']; ?></p>
-                        <p class="card-text">Date d'inscription: <?php echo $utilisateur['date_inscription']; ?></p>
+                        <p class="card-title">Nom: <?= e($utilisateur['nom']) ?></p>
+                        <p class="card-text">Prénom: <?= e($utilisateur['prenom']) ?></p>
+                        <p class="card-text">Email: <?= e($utilisateur['email']) ?></p>
+                        <p class="card-text">Date d'inscription: <?= e($utilisateur['date_inscription']) ?></p>
                     </div>
                 </div>
                 <?php

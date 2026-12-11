@@ -182,15 +182,15 @@ require_admin();
                     while ($produit = $stmt->fetch(PDO::FETCH_ASSOC)) {
                         ?>
                         <tr>
-                            <th scope="row"><?php echo $produit['id']; ?></th>
+                            <th scope="row"><?= e($produit['id']) ?></th>
                             <td><?php echo htmlspecialchars($produit['nom']); ?></td>
                             <td><?php echo htmlspecialchars($produit['prix']); ?> €</td>
                             <td><?php echo htmlspecialchars($produit['categorie']); ?></td>
                             <td>
-    <a href="../backend/view_admin_product.php?id=<?php echo $produit['id']; ?>" class="view" title="Voir le produit">
+    <a href="../backend/view_admin_product.php?id=<?= e($produit['id']) ?>" class="view" title="Voir le produit">
         <i class="fas fa-eye"></i>
     </a>
-    <a href="../backend/edit_admin_product.php?id=<?php echo $produit['id']; ?>" class="edit" title="Modifier le produit">
+    <a href="../backend/edit_admin_product.php?id=<?= e($produit['id']) ?>" class="edit" title="Modifier le produit">
         <i class="fas fa-edit"></i>
     </a>
     <form action="<?= e(url('site/backend/delete_admin_product.php')) ?>" method="post" style="display:inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">

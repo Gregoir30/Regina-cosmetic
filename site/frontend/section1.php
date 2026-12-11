@@ -109,7 +109,8 @@
 </head>
 <body>
     <?php
-    session_start(); // Démarrer la session
+    require_once __DIR__ . '/../../includes/security.php';
+    start_session();
     require "header.php"; // Inclure le header
     ?>
 
@@ -151,21 +152,21 @@
             // Afficher les produits par catégorie
             foreach ($produits_par_categorie as $categorie => $produits) {
                 echo '<div class="category-section">';
-                echo '<h2 class="category-title">' . $categorie . '</h2>';
+                echo '<h2 class="category-title">' . e($categorie) . '</h2>';
                 echo '<div class="products-container">';
 
                 foreach ($produits as $produit) {
                     echo '<div class="card">';
-                    echo '<img src="' . $produit["image_url"] . '" alt="' . $produit["nom_produit"] . '">';
+                    echo '<img src="' . e($produit["image_url"]) . '" alt="' . e($produit["nom_produit"]) . '">';
                     echo '<div class="card-body">';
-                    echo '<h3 class="card-title">' . $produit["nom_produit"] . '</h3>';
-                    echo '<p class="card-text">' . $produit["description"] . '</p>';
-                    echo '<p class="price">' . $produit["prix"] . ' €</p>';
-                    echo '<p class="numéro">Produit ID: ' . $produit["id_produit"] . '</p>';
+                    echo '<h3 class="card-title">' . e($produit["nom_produit"]) . '</h3>';
+                    echo '<p class="card-text">' . e($produit["description"]) . '</p>';
+                    echo '<p class="price">' . e($produit["prix"]) . ' €</p>';
+                    echo '<p class="numéro">Produit ID: ' . e($produit["id_produit"]) . '</p>';
 
                     if (isset($_SESSION['user_id'])) {
                         echo '<form action="section3.php" method="post">';
-                        echo '<input type="hidden" name="id_produit" value="' . $produit["id_produit"] . '">';
+                        echo '<input type="hidden" name="id_produit" value="' . e($produit["id_produit"]) . '">';
                         echo '<input type="hidden" name="quantite" value="1">';
                         echo '<button type="submit" class="buy-button" name="ajouter_panier"><i class="bi bi-cart-fill"></i> Ajouter au panier</button>';
                         echo '</form>';

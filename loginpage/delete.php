@@ -29,7 +29,8 @@ if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
             $message = "Aucun utilisateur trouvé avec cet ID.";
         }
     } catch (PDOException $e) {
-        $message = "Erreur de connexion à la base de données: " . $e->getMessage();
+        error_log('[Regina] suppression utilisateur : ' . $e->getMessage());
+        $message = "Erreur lors de la suppression de l'utilisateur.";
     }
 } else {
     $message = "ID d'utilisateur non spécifié.";
@@ -73,7 +74,7 @@ if (isset($_POST['id']) && ctype_digit((string) $_POST['id'])) {
 <body>
     <div class="container">
         <div class="message <?php echo isset($stmt) && $stmt->rowCount() > 0 ? 'success' : 'error'; ?>">
-            <?php echo $message; ?>
+            <?= e($message) ?>
         </div>
         <button type="button" class="btn btn-secondary" onclick="window.history.back();">Retour</button>
         <button type="button" class="btn btn-primary" onclick="window.location.href='view.php'">Voir les utilisateurs</button>

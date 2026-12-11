@@ -83,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         // Affichage des erreurs
         foreach ($errors as $error) {
-            echo "<p>$error</p>";
+            echo '<p>' . e($error) . '</p>';
         }
     }
 }
@@ -103,18 +103,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h1>Modifier l'utilisateur</h1>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
         <?= csrf_field() ?>
-        <input type="hidden" name="id" value="<?php echo $id_utilisateur; ?>">
+        <input type="hidden" name="id" value="<?= e($id_utilisateur) ?>">
         <div>
             <label for="nom">Nom :</label>
-            <input type="text" id="nom" name="nom" value="<?php echo $nom; ?>" required>
+            <input type="text" id="nom" name="nom" value="<?= e($nom) ?>" required>
         </div>
         <div>
             <label for="prenom">Prénom :</label>
-            <input type="text" id="prenom" name="prenom" value="<?php echo $prenom; ?>" required>
+            <input type="text" id="prenom" name="prenom" value="<?= e($prenom) ?>" required>
         </div>
         <div>
             <label for="email">Adresse Email :</label>
-            <input type="email" id="email" name="email" value="<?php echo $email; ?>" required>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
         </div>
         <button type="submit">Enregistrer les modifications</button>
     </form>
