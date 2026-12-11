@@ -86,8 +86,14 @@ function is_admin(): bool
 function require_login(): void
 {
     if (!is_logged_in()) {
-        redirect('loginpage/login.php');
+        redirect(route('connexion', ['retour' => page_courante_get()]));
     }
+}
+
+/** Adresse de la page courante si c'est une page affichée (GET), pour y revenir après connexion. */
+function page_courante_get(): ?string
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? ($_SERVER['REQUEST_URI'] ?? null) : null;
 }
 
 /**
@@ -96,7 +102,7 @@ function require_login(): void
 function require_admin(): void
 {
     if (!is_logged_in()) {
-        redirect('loginpage/login.php');
+        redirect(route('connexion', ['retour' => page_courante_get()]));
     }
     if (!is_admin()) {
         http_response_code(403);

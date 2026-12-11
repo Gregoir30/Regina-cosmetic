@@ -39,9 +39,12 @@ function url(string $path = ''): string
 
 /**
  * Redirection puis arrêt du script.
+ * $cible : URL produite par route() (commence par « / »), ou chemin relatif au projet.
  */
-function redirect(string $path): void
+function redirect(string $cible): void
 {
-    header('Location: ' . url($path));
+    header('Location: ' . (str_starts_with($cible, '/') ? $cible : url($cible)));
     exit;
 }
+
+require_once __DIR__ . '/router.php';

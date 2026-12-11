@@ -22,7 +22,7 @@ page_header('Posts aux clients', 'Les messages envoyés apparaissent dans l\'esp
 ?>
 <div class="row g-4">
     <div class="col-xl-5">
-        <form action="<?= e(url('site/backend/envoyer_poste.php')) ?>" method="post" class="card card-body needs-validation" novalidate>
+        <form action="<?= e(route('admin.posts.envoyer')) ?>" method="post" class="card card-body needs-validation" novalidate>
             <h2 class="h5">Nouveau post</h2>
             <?= csrf_field() ?>
             <fieldset class="mb-3">
@@ -62,7 +62,7 @@ page_header('Posts aux clients', 'Les messages envoyés apparaissent dans l\'esp
                             <p class="small text-body-secondary mb-2">À <?= e($p['destinataire']) ?>, le <?= e(date_fr($p['date_poste'])) ?> par <?= e($p['expediteur']) ?></p>
                             <p class="mb-0 small"><?= nl2br(e($p['contenu'])) ?></p>
                         </div>
-                        <div class="flex-shrink-0"><?= bouton_supprimer('site/frontend/delete_post.php', (int) $p['id'], 'Supprimer ce post ? Le client ne le verra plus.', 'Supprimer le post') ?></div>
+                        <div class="flex-shrink-0"><?= bouton_supprimer(route('admin.posts.supprimer'), (int) $p['id'], 'Supprimer ce post ? Le client ne le verra plus.', 'Supprimer le post') ?></div>
                     </article>
                 <?php endforeach; ?>
             <?php else: ?>

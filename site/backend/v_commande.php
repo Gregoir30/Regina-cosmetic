@@ -10,10 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     $statut = (string) ($_POST['statut'] ?? '');
     if (!in_array($statut, STATUTS, true)) {
-        redirect_with('site/backend/v_commande.php', 'danger', 'Statut inconnu.');
+        redirect_with(route('admin.commandes'), 'danger', 'Statut inconnu.');
     }
     db()->prepare('UPDATE commandes SET statut = ? WHERE id = ?')->execute([$statut, $id]);
-    redirect_with('site/backend/v_commande.php' . (isset($_GET['statut']) ? '?statut=' . rawurlencode((string) $_GET['statut']) : ''),
+    redirect_with(route('admin.commandes') . (isset($_GET['statut']) ? '?statut=' . rawurlencode((string) $_GET['statut']) : ''),
         'success', "Commande n° $id : statut mis à jour.");
 }
 
@@ -37,9 +37,9 @@ layout_start('Commandes', ['variante' => 'admin', 'actif' => 'commandes']);
 page_header('Commandes', count($commandes) . ' commande' . (count($commandes) > 1 ? 's' : '') . ($filtre ? ' « ' . $libelles[$filtre] . ' »' : ''));
 ?>
 <nav class="category-pills d-flex flex-wrap gap-2 mb-3" aria-label="Filtrer par statut">
-    <a class="btn btn-sm <?= $filtre ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= e(url('site/backend/v_commande.php')) ?>">Toutes</a>
+    <a class="btn btn-sm <?= $filtre ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= e(route('admin.commandes')) ?>">Toutes</a>
     <?php foreach ($libelles as $cle => $libelle): ?>
-        <a class="btn btn-sm <?= $filtre === $cle ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(url('site/backend/v_commande.php?statut=' . rawurlencode($cle))) ?>"><?= e($libelle) ?></a>
+        <a class="btn btn-sm <?= $filtre === $cle ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= e(route('admin.commandes', ['statut' => $cle])) ?>"><?= e($libelle) ?></a>
     <?php endforeach; ?>
 </nav>
 <div class="card">

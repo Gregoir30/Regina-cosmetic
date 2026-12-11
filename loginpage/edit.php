@@ -8,7 +8,7 @@ $stmt = db()->prepare('SELECT id, nom, prenom, email FROM utilisateurs WHERE id 
 $stmt->execute([$id]);
 $u = $stmt->fetch();
 if (!$u) {
-    redirect_with('loginpage/view.php', 'danger', 'Client introuvable.');
+    redirect_with(route('admin.clients'), 'danger', 'Client introuvable.');
 }
 $valeurs = $u;
 $erreurs = [];
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$erreurs) {
         db()->prepare('UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id = ?')
             ->execute([$valeurs['nom'], $valeurs['prenom'], $valeurs['email'], $id]);
-        redirect_with('loginpage/u_view.php?id=' . $id, 'success', 'Les informations du client ont été mises à jour.');
+        redirect_with(route('admin.clients.voir', ['id' => $id]), 'success', 'Les informations du client ont été mises à jour.');
     }
 }
 
@@ -47,8 +47,8 @@ $nom = $u['prenom'] . ' ' . $u['nom'];
 layout_start('Modifier ' . $nom, ['variante' => 'admin', 'actif' => 'clients']);
 ?>
 <nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/view.php')) ?>">Clients</a></li>
-    <li class="breadcrumb-item"><a href="<?= e(url('loginpage/u_view.php?id=' . $id)) ?>"><?= e($nom) ?></a></li>
+    <li class="breadcrumb-item"><a href="<?= e(route('admin.clients')) ?>">Clients</a></li>
+    <li class="breadcrumb-item"><a href="<?= e(route('admin.clients.voir', ['id' => $id])) ?>"><?= e($nom) ?></a></li>
     <li class="breadcrumb-item active" aria-current="page">Modifier</li>
 </ol></nav>
 <?php page_header('Modifier le client'); ?>
@@ -74,7 +74,7 @@ layout_start('Modifier ' . $nom, ['variante' => 'admin', 'actif' => 'clients']);
     </div>
     <div class="d-flex gap-2">
         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
-        <a class="btn btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . $id)) ?>">Annuler</a>
+        <a class="btn btn-outline-secondary" href="<?= e(route('admin.clients.voir', ['id' => $id])) ?>">Annuler</a>
     </div>
 </form>
 <?php layout_end();

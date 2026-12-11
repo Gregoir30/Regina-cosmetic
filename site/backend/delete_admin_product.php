@@ -11,7 +11,7 @@ $stmt = db()->prepare('SELECT nom, image_url FROM produits WHERE id = ?');
 $stmt->execute([$id]);
 $produit = $stmt->fetch();
 if (!$produit) {
-    redirect_with('site/backend/products.php', 'warning', 'Ce produit a déjà été supprimé.');
+    redirect_with(route('admin.produits'), 'warning', 'Ce produit a déjà été supprimé.');
 }
 
 try {
@@ -21,8 +21,8 @@ try {
     if ($produit['image_url'] && is_file($image)) {
         @unlink($image);
     }
-    redirect_with('site/backend/products.php', 'success', '« ' . $produit['nom'] . ' » a été supprimé.');
+    redirect_with(route('admin.produits'), 'success', '« ' . $produit['nom'] . ' » a été supprimé.');
 } catch (PDOException $e) {
     log_error($e);
-    redirect_with('site/backend/products.php', 'danger', "Le produit n'a pas pu être supprimé.");
+    redirect_with(route('admin.produits'), 'danger', "Le produit n'a pas pu être supprimé.");
 }

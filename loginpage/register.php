@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/layout.php';
 require_once __DIR__ . '/../includes/panier.php';
 start_session();
 
-$retour = chemin_retour($_POST['retour'] ?? $_GET['retour'] ?? null, 'site/frontend/index.php');
+$retour = chemin_retour($_POST['retour'] ?? $_GET['retour'] ?? null, route('accueil'));
 
 $errors = [];
 $old = ['nom' => '', 'prenom' => '', 'email' => ''];
@@ -101,5 +101,5 @@ layout_start('Inscription', ['variante' => 'auth']);
     </div>
     <button type="submit" class="btn btn-primary w-100" data-loading-text="Création…">Créer mon compte</button>
 </form>
-<p class="text-center small mt-4 mb-0">Déjà inscrit(e) ? <a href="<?= e(url('loginpage/login.php')) ?>">Se connecter</a></p>
+<p class="text-center small mt-4 mb-0">Déjà inscrit(e) ? <a href="<?= e(route('connexion')) ?>">Se connecter</a></p>
 <?php layout_end();

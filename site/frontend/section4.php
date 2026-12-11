@@ -9,7 +9,7 @@ $resultats = $q !== '' ? produits(null, $q) : [];
 layout_start($q !== '' ? 'Recherche : ' . $q : 'Recherche', ['actif' => 'recherche']);
 page_header('Recherche', $q !== '' ? count($resultats) . ' résultat' . (count($resultats) > 1 ? 's' : '') . ' pour « ' . $q . ' »' : '');
 ?>
-<form class="mb-4" role="search" method="get" action="<?= e(url('site/frontend/section4.php')) ?>" style="max-width:560px">
+<form class="mb-4" role="search" method="get" action="<?= e(route('recherche')) ?>" style="max-width:560px">
     <label for="q" class="form-label">Nom, description ou catégorie</label>
     <div class="input-group">
         <input type="search" id="q" name="q" class="form-control form-control-lg" value="<?= e($q) ?>" placeholder="ex. crème, parfum, vernis…" autofocus>
@@ -19,10 +19,10 @@ page_header('Recherche', $q !== '' ? count($resultats) . ' résultat' . (count($
 <?php if ($q === ''): ?>
     <?= etat_vide('bi-search', 'Saisissez un mot-clé pour trouver un produit.') ?>
 <?php elseif (!$resultats): ?>
-    <?= etat_vide('bi-emoji-frown', 'Aucun produit ne correspond à votre recherche.', '<a class="btn btn-primary" href="' . e(url('site/frontend/section2.php')) . '">Parcourir le catalogue</a>') ?>
+    <?= etat_vide('bi-emoji-frown', 'Aucun produit ne correspond à votre recherche.', '<a class="btn btn-primary" href="' . e(route('catalogue')) . '">Parcourir le catalogue</a>') ?>
 <?php else: ?>
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
-        <?php foreach ($resultats as $p) { echo carte_produit($p, 'site/frontend/section4.php?q=' . rawurlencode($q)); } ?>
+        <?php foreach ($resultats as $p) { echo carte_produit($p, route('recherche', ['q' => $q])); } ?>
     </div>
 <?php endif; ?>
 <?php layout_end();

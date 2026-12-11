@@ -80,12 +80,16 @@ function panier_contenu(): array
 }
 
 /**
- * Chemin de retour sûr (relatif au projet, sans domaine) ; sinon $defaut.
+ * Adresse de retour sûre : une URL interne au site (produite par route()), jamais un
+ * autre domaine ; sinon $defaut.
  */
 function chemin_retour(?string $retour, string $defaut): string
 {
     $retour = (string) $retour;
-    if (preg_match('#^[a-z0-9_\-/]+\.php(\?[a-zA-Z0-9_\-=&%.+]*)?$#', $retour) && strpos($retour, '..') === false) {
+    if (str_starts_with($retour, url(''))
+        && !str_starts_with($retour, '//')
+        && !str_contains($retour, '..')
+        && preg_match('#^/[A-Za-z0-9_\-/.~%?=&+]*$#', $retour)) {
         return $retour;
     }
     return $defaut;

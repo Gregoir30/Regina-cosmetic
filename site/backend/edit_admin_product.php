@@ -10,7 +10,7 @@ const IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' =
 $id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
 $produit = $id ? produit($id) : null;
 if ($id && !$produit) {
-    redirect_with('site/backend/products.php', 'danger', 'Produit introuvable.');
+    redirect_with(route('admin.produits'), 'danger', 'Produit introuvable.');
 }
 $categories = categories();
 
@@ -89,11 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($produit) {
             db()->prepare('UPDATE produits SET nom = ?, description = ?, prix = ?, categorie_id = ?, image_url = ?, stock = ? WHERE id = ?')
                 ->execute([...$donnees, $id]);
-            redirect_with('site/backend/products.php', 'success', '« ' . $valeurs['nom'] . ' » a été mis à jour.');
+            redirect_with(route('admin.produits'), 'success', '« ' . $valeurs['nom'] . ' » a été mis à jour.');
         }
         db()->prepare('INSERT INTO produits (nom, description, prix, categorie_id, image_url, stock) VALUES (?, ?, ?, ?, ?, ?)')
             ->execute($donnees);
-        redirect_with('site/backend/products.php', 'success', '« ' . $valeurs['nom'] . ' » a été ajouté au catalogue.');
+        redirect_with(route('admin.produits'), 'success', '« ' . $valeurs['nom'] . ' » a été ajouté au catalogue.');
     }
 }
 
@@ -105,7 +105,7 @@ $titre = $produit ? 'Modifier le produit' : 'Ajouter un produit';
 layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
 ?>
 <nav aria-label="Fil d'Ariane"><ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="<?= e(url('site/backend/products.php')) ?>">Produits</a></li>
+    <li class="breadcrumb-item"><a href="<?= e(route('admin.produits')) ?>">Produits</a></li>
     <li class="breadcrumb-item active" aria-current="page"><?= e($produit ? $produit['nom'] : 'Nouveau produit') ?></li>
 </ol></nav>
 <?php page_header($titre); ?>
@@ -160,7 +160,7 @@ layout_start($titre, ['variante' => 'admin', 'actif' => 'produits']);
     </div>
     <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-primary" data-loading-text="Enregistrement…"><i class="bi bi-check-lg" aria-hidden="true"></i> Enregistrer</button>
-        <a class="btn btn-outline-secondary" href="<?= e(url('site/backend/products.php')) ?>">Annuler</a>
+        <a class="btn btn-outline-secondary" href="<?= e(route('admin.produits')) ?>">Annuler</a>
     </div>
 </form>
 <?php layout_end();

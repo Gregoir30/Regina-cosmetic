@@ -9,7 +9,7 @@ $produits = produits(null, $q);
 
 layout_start('Produits', ['variante' => 'admin', 'actif' => 'produits']);
 page_header('Produits', count($produits) . ' produit' . (count($produits) > 1 ? 's' : ''),
-    '<a class="btn btn-primary" href="' . e(url('site/backend/edit_admin_product.php')) . '"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un produit</a>');
+    '<a class="btn btn-primary" href="' . e(route('admin.produits.nouveau')) . '"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un produit</a>');
 ?>
 <form class="mb-3" role="search" method="get" style="max-width:420px">
     <label for="q" class="visually-hidden">Filtrer les produits</label>
@@ -46,9 +46,9 @@ page_header('Produits', count($produits) . ' produit' . (count($produits) > 1 ? 
                         <span class="badge <?= $stock === 0 ? 'text-bg-danger' : ($stock < 10 ? 'text-bg-warning' : 'text-bg-light border') ?>"><?= $stock ?></span>
                     </td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('site/backend/view_product.php?id=' . (int) $p['id'])) ?>" title="Voir sur la boutique" aria-label="Voir <?= e($p['nom']) ?> sur la boutique" target="_blank" rel="noopener"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                        <a class="btn btn-sm btn-outline-primary" href="<?= e(url('site/backend/edit_admin_product.php?id=' . (int) $p['id'])) ?>" title="Modifier" aria-label="Modifier <?= e($p['nom']) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                        <?= bouton_supprimer('site/backend/delete_admin_product.php', (int) $p['id'], 'Supprimer définitivement « ' . $p['nom'] . ' » ? Les commandes passées conservent leur historique.', 'Supprimer ' . $p['nom']) ?>
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(route('produit', ['id' => (int) $p['id']])) ?>" title="Voir sur la boutique" aria-label="Voir <?= e($p['nom']) ?> sur la boutique" target="_blank" rel="noopener"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" href="<?= e(route('admin.produits.modifier', ['id' => (int) $p['id']])) ?>" title="Modifier" aria-label="Modifier <?= e($p['nom']) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <?= bouton_supprimer(route('admin.produits.supprimer'), (int) $p['id'], 'Supprimer définitivement « ' . $p['nom'] . ' » ? Les commandes passées conservent leur historique.', 'Supprimer ' . $p['nom']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -56,7 +56,7 @@ page_header('Produits', count($produits) . ' produit' . (count($produits) > 1 ? 
         </table>
     </div>
     <?php else: ?>
-        <?= etat_vide('bi-box-seam', $q !== '' ? 'Aucun produit ne correspond à ce filtre.' : 'Aucun produit pour le moment.', '<a class="btn btn-primary" href="' . e(url('site/backend/edit_admin_product.php')) . '">Ajouter un produit</a>') ?>
+        <?= etat_vide('bi-box-seam', $q !== '' ? 'Aucun produit ne correspond à ce filtre.' : 'Aucun produit pour le moment.', '<a class="btn btn-primary" href="' . e(route('admin.produits.nouveau')) . '">Ajouter un produit</a>') ?>
     <?php endif; ?>
 </div>
 <?php layout_end();

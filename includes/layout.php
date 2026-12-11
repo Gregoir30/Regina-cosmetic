@@ -60,7 +60,7 @@ function layout_start(string $titre, array $options = []): void
     } elseif ($o['variante'] === 'auth') {
         echo '<main id="contenu" class="auth-main" tabindex="-1"><div class="auth-card card shadow-sm">';
         echo '<div class="card-body p-4 p-md-5">';
-        echo '<a href="' . e(url('site/frontend/index.php')) . '" class="d-flex flex-column align-items-center text-decoration-none mb-4">'
+        echo '<a href="' . e(route('accueil')) . '" class="d-flex flex-column align-items-center text-decoration-none mb-4">'
             . '<img src="' . e(url('asset/img/logo.jpg')) . '" alt="" width="72" height="72" class="rounded-circle mb-2">'
             . '<span class="brand-name">' . e(boutique('nom')) . '</span></a>';
     } else {
@@ -92,10 +92,10 @@ function layout_end(): void
 /**
  * Lien de navigation avec état actif accessible (aria-current).
  */
-function nav_link(string $cle, string $actif, string $chemin, string $icone, string $libelle, string $classe = 'nav-link'): string
+function nav_link(string $cle, string $actif, string $lien, string $icone, string $libelle, string $classe = 'nav-link'): string
 {
     $estActif = $cle === $actif;
-    return '<a class="' . $classe . ($estActif ? ' active' : '') . '" href="' . e(url($chemin)) . '"'
+    return '<a class="' . $classe . ($estActif ? ' active' : '') . '" href="' . e($lien) . '"'
         . ($estActif ? ' aria-current="page"' : '') . '>'
         . '<i class="bi ' . $icone . '" aria-hidden="true"></i> ' . e($libelle) . '</a>';
 }
@@ -108,7 +108,7 @@ function layout_site_navbar(string $actif): void
 <header class="site-header sticky-top">
     <nav class="navbar navbar-expand-lg bg-white border-bottom" aria-label="Navigation principale">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="<?= e(url('site/frontend/index.php')) ?>">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="<?= e(route('accueil')) ?>">
                 <img src="<?= e(url('asset/img/logo.jpg')) ?>" alt="" width="40" height="40" class="rounded-circle">
                 <span class="brand-name"><?= e(boutique('nom')) ?></span>
             </a>
@@ -118,11 +118,11 @@ function layout_site_navbar(string $actif): void
             </button>
             <div class="collapse navbar-collapse" id="nav-principale">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item"><?= nav_link('accueil', $actif, 'site/frontend/index.php', 'bi-house', 'Accueil') ?></li>
-                    <li class="nav-item"><?= nav_link('catalogue', $actif, 'site/frontend/section2.php', 'bi-grid', 'Catalogue') ?></li>
-                    <li class="nav-item"><?= nav_link('contact', $actif, 'site/frontend/section5.php', 'bi-envelope', 'Contact') ?></li>
+                    <li class="nav-item"><?= nav_link('accueil', $actif, route('accueil'), 'bi-house', 'Accueil') ?></li>
+                    <li class="nav-item"><?= nav_link('catalogue', $actif, route('catalogue'), 'bi-grid', 'Catalogue') ?></li>
+                    <li class="nav-item"><?= nav_link('contact', $actif, route('contact'), 'bi-envelope', 'Contact') ?></li>
                 </ul>
-                <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" action="<?= e(url('site/frontend/section4.php')) ?>" method="get">
+                <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" action="<?= e(route('recherche')) ?>" method="get">
                     <label for="recherche-nav" class="visually-hidden">Rechercher un produit</label>
                     <input id="recherche-nav" class="form-control form-control-sm" type="search" name="q"
                            value="<?= e($recherche) ?>" placeholder="Rechercher un produit">
@@ -132,7 +132,7 @@ function layout_site_navbar(string $actif): void
                 </form>
                 <ul class="navbar-nav align-items-lg-center">
                     <li class="nav-item">
-                        <a class="nav-link<?= $actif === 'panier' ? ' active' : '' ?>" href="<?= e(url('site/frontend/section3.php')) ?>"<?= $actif === 'panier' ? ' aria-current="page"' : '' ?>>
+                        <a class="nav-link<?= $actif === 'panier' ? ' active' : '' ?>" href="<?= e(route('panier')) ?>"<?= $actif === 'panier' ? ' aria-current="page"' : '' ?>>
                             <i class="bi bi-bag" aria-hidden="true"></i> Panier
                             <?php if ($nbPanier > 0): ?>
                                 <span class="badge rounded-pill bg-primary"><?= $nbPanier ?><span class="visually-hidden"> article(s)</span></span>
@@ -145,18 +145,18 @@ function layout_site_navbar(string $actif): void
                                 <i class="bi bi-person-circle" aria-hidden="true"></i> <?= e($_SESSION['prenom'] ?? 'Mon compte') ?>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="<?= e(url('loginpage/mycount.php')) ?>"><i class="bi bi-person" aria-hidden="true"></i> Mon compte</a></li>
-                                <li><a class="dropdown-item" href="<?= e(url('loginpage/mot_de_passe.php')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a></li>
+                                <li><a class="dropdown-item" href="<?= e(route('compte')) ?>"><i class="bi bi-person" aria-hidden="true"></i> Mon compte</a></li>
+                                <li><a class="dropdown-item" href="<?= e(route('compte.mot_de_passe')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a></li>
                                 <?php if (is_admin()): ?>
-                                    <li><a class="dropdown-item" href="<?= e(url('site/frontend/admin.php')) ?>"><i class="bi bi-speedometer2" aria-hidden="true"></i> Administration</a></li>
+                                    <li><a class="dropdown-item" href="<?= e(route('admin')) ?>"><i class="bi bi-speedometer2" aria-hidden="true"></i> Administration</a></li>
                                 <?php endif; ?>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="<?= e(url('loginpage/logout.php')) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</a></li>
+                                <li><a class="dropdown-item" href="<?= e(route('deconnexion')) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Se déconnecter</a></li>
                             </ul>
                         </li>
                     <?php else: ?>
-                        <li class="nav-item"><?= nav_link('connexion', $actif, 'loginpage/login.php', 'bi-box-arrow-in-right', 'Connexion') ?></li>
-                        <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm" href="<?= e(url('loginpage/register.php')) ?>">Créer un compte</a></li>
+                        <li class="nav-item"><?= nav_link('connexion', $actif, route('connexion'), 'bi-box-arrow-in-right', 'Connexion') ?></li>
+                        <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm" href="<?= e(route('inscription')) ?>">Créer un compte</a></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -186,7 +186,7 @@ function layout_site_footer(): void
                 <h2 class="h6 text-uppercase">Nos produits</h2>
                 <ul class="list-unstyled mb-0">
                     <?php foreach ($categories as $c): ?>
-                        <li><a href="<?= e(url('site/frontend/section2.php?categorie=' . (int) $c['id'])) ?>"><?= e($c['nom']) ?></a></li>
+                        <li><a href="<?= e(route('catalogue', ['categorie' => (int) $c['id']])) ?>"><?= e($c['nom']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -214,7 +214,7 @@ function layout_admin_navbar(): void
 {
     ?>
 <header class="admin-header navbar navbar-dark sticky-top flex-md-nowrap p-0">
-    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 d-flex align-items-center gap-2" href="<?= e(url('site/frontend/admin.php')) ?>">
+    <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 d-flex align-items-center gap-2" href="<?= e(route('admin')) ?>">
         <img src="<?= e(url('asset/img/logo.jpg')) ?>" alt="" width="32" height="32" class="rounded-circle">
         <span>Administration</span>
     </a>
@@ -224,8 +224,8 @@ function layout_admin_navbar(): void
     </button>
     <div class="d-none d-md-flex align-items-center gap-3 px-3 text-white-50 small">
         <span><i class="bi bi-person-badge" aria-hidden="true"></i> <?= e(trim(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? ''))) ?></span>
-        <a class="link-light" href="<?= e(url('loginpage/mot_de_passe.php')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a>
-        <a class="link-light" href="<?= e(url('loginpage/logout.php')) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
+        <a class="link-light" href="<?= e(route('compte.mot_de_passe')) ?>"><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a>
+        <a class="link-light" href="<?= e(route('deconnexion')) ?>"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
     </div>
 </header>
 <?php
@@ -234,24 +234,24 @@ function layout_admin_navbar(): void
 function layout_admin_sidebar(string $actif): void
 {
     $liens = [
-        ['dashboard', 'site/frontend/admin.php', 'bi-speedometer2', 'Tableau de bord'],
-        ['produits', 'site/backend/products.php', 'bi-box-seam', 'Produits'],
-        ['commandes', 'site/backend/v_commande.php', 'bi-receipt', 'Commandes'],
-        ['clients', 'loginpage/view.php', 'bi-people', 'Clients'],
-        ['posts', 'site/frontend/post.php', 'bi-megaphone', 'Posts'],
-        ['messages', 'site/backend/v_messages.php', 'bi-envelope', 'Messages'],
+        ['dashboard', route('admin'), 'bi-speedometer2', 'Tableau de bord'],
+        ['produits', route('admin.produits'), 'bi-box-seam', 'Produits'],
+        ['commandes', route('admin.commandes'), 'bi-receipt', 'Commandes'],
+        ['clients', route('admin.clients'), 'bi-people', 'Clients'],
+        ['posts', route('admin.posts'), 'bi-megaphone', 'Posts'],
+        ['messages', route('admin.messages'), 'bi-envelope', 'Messages'],
     ];
     ?>
 <nav id="admin-sidebar" class="admin-sidebar collapse d-md-block" aria-label="Navigation d'administration">
     <ul class="nav flex-column py-3">
-        <?php foreach ($liens as [$cle, $chemin, $icone, $libelle]): ?>
-            <li class="nav-item"><?= nav_link($cle, $actif, $chemin, $icone, $libelle) ?></li>
+        <?php foreach ($liens as [$cle, $lien, $icone, $libelle]): ?>
+            <li class="nav-item"><?= nav_link($cle, $actif, $lien, $icone, $libelle) ?></li>
         <?php endforeach; ?>
     </ul>
     <hr class="mx-3">
     <ul class="nav flex-column pb-3">
-        <li class="nav-item"><?= nav_link('', $actif, 'site/frontend/index.php', 'bi-shop', 'Voir la boutique') ?></li>
-        <li class="nav-item d-md-none"><?= nav_link('', $actif, 'loginpage/logout.php', 'bi-box-arrow-right', 'Déconnexion') ?></li>
+        <li class="nav-item"><?= nav_link('', $actif, route('accueil'), 'bi-shop', 'Voir la boutique') ?></li>
+        <li class="nav-item d-md-none"><?= nav_link('', $actif, route('deconnexion'), 'bi-box-arrow-right', 'Déconnexion') ?></li>
     </ul>
 </nav>
 <?php
@@ -285,7 +285,7 @@ function etat_vide(string $icone, string $message, string $actionHtml = ''): str
  */
 function bouton_supprimer(string $action, int $id, string $confirmation, string $libelle = 'Supprimer', bool $icone = true): string
 {
-    return '<form action="' . e(url($action)) . '" method="post" class="d-inline" data-confirm="' . e($confirmation) . '">'
+    return '<form action="' . e($action) . '" method="post" class="d-inline" data-confirm="' . e($confirmation) . '">'
         . csrf_field()
         . '<input type="hidden" name="id" value="' . $id . '">'
         . '<button type="submit" class="btn btn-sm btn-outline-danger"' . ($icone ? ' aria-label="' . e($libelle) . '" title="' . e($libelle) . '"' : '') . '>'

@@ -13,4 +13,4 @@ session_destroy();
 // Nouvelle session vierge pour le message de confirmation
 start_session();
 session_regenerate_id(true);
-redirect_with('site/frontend/index.php', 'info', 'Vous êtes déconnecté(e). À bientôt !');
+redirect_with(route('accueil'), 'info', 'Vous êtes déconnecté(e). À bientôt !');

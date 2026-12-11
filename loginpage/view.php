@@ -40,9 +40,9 @@ page_header('Clients', count($clients) . ' client' . (count($clients) > 1 ? 's' 
                     <td class="text-end"><?= (int) $u['nb_commandes'] ?></td>
                     <td class="text-end text-nowrap"><?= e(prix($u['total'])) ?></td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(url('loginpage/u_view.php?id=' . (int) $u['id'])) ?>" title="Détails" aria-label="Détails de <?= e($nom) ?>"><i class="bi bi-eye" aria-hidden="true"></i></a>
-                        <a class="btn btn-sm btn-outline-primary" href="<?= e(url('loginpage/edit.php?id=' . (int) $u['id'])) ?>" title="Modifier" aria-label="Modifier <?= e($nom) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                        <?= bouton_supprimer('loginpage/delete.php', (int) $u['id'], 'Supprimer le compte de ' . $nom . ' ? Ses messages seront supprimés ; ses commandes restent dans l\'historique.', 'Supprimer ' . $nom) ?>
+                        <a class="btn btn-sm btn-outline-secondary" href="<?= e(route('admin.clients.voir', ['id' => (int) $u['id']])) ?>" title="Détails" aria-label="Détails de <?= e($nom) ?>"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-outline-primary" href="<?= e(route('admin.clients.modifier', ['id' => (int) $u['id']])) ?>" title="Modifier" aria-label="Modifier <?= e($nom) ?>"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                        <?= bouton_supprimer(route('admin.clients.supprimer'), (int) $u['id'], 'Supprimer le compte de ' . $nom . ' ? Ses messages seront supprimés ; ses commandes restent dans l\'historique.', 'Supprimer ' . $nom) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

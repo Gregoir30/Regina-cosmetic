@@ -9,7 +9,7 @@ csrf_check();
 $action = (string) ($_POST['action'] ?? '');
 $idProduit = (int) ($_POST['id_produit'] ?? 0);
 $quantite = (int) ($_POST['quantite'] ?? 1);
-$retour = chemin_retour($_POST['retour'] ?? null, 'site/frontend/section3.php');
+$retour = chemin_retour($_POST['retour'] ?? null, route('panier'));
 
 switch ($action) {
     case 'ajouter':
@@ -20,11 +20,11 @@ switch ($action) {
         break;
     case 'modifier':
         panier_modifier($idProduit, $quantite);
-        redirect_with('site/frontend/section3.php', 'success', $quantite > 0 ? 'Quantité mise à jour.' : 'Produit retiré du panier.');
+        redirect_with(route('panier'), 'success', $quantite > 0 ? 'Quantité mise à jour.' : 'Produit retiré du panier.');
         break;
     case 'supprimer':
         panier_supprimer($idProduit);
-        redirect_with('site/frontend/section3.php', 'success', 'Produit retiré du panier.');
+        redirect_with(route('panier'), 'success', 'Produit retiré du panier.');
         break;
     default:
         http_response_code(400);
